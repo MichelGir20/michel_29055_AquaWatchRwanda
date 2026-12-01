@@ -55,8 +55,15 @@ DISTRICTS, SECTORS, WATER_POINT_TYPES, WATER_POINTS, FUNCTIONALITY_STATUSES, STA
 
 **Entities revealed by the model (for Phase II):** FAULT_REPORTS, WORK_ORDERS (one authorized job) kept separate from MAINTENANCE_RECORDS (one row per repair attempt), INSPECTIONS (scheduled, routine and verification), AUDIT_LOG.
 
+## Phase II – Data Sourcing, Normalization and Logical Design
+**Raw data:** `data/raw/wfp-rwanda-621f8339.xlsx` (2,062 rows, 39 columns), stored exactly as downloaded. Source, licence, size and the quality counts are in [data/dataset_card.md](data/dataset_card.md). The counts can be re-run with `python data/profile_raw.py`.
+**Design:** the raw table becomes 9 related tables in 3NF (DISTRICTS, SECTORS, CELLS, VILLAGES, TECHNOLOGIES, WATER_POINTS, SURVEY_OBSERVATIONS, WATER_QUALITY_TESTS, and the junction table WATER_QUALITY_RESULTS), joined to 7 tables from the Phase I process (FAULT_REPORTS, INSPECTIONS, WORK_ORDERS, MAINTENANCE_RECORDS, TECHNICIANS, APP_USERS, AUDIT_LOG).
+- Normalization from UNF to 3NF with real rows and the field mapping: [docs/design/normalization.md](docs/design/normalization.md)
+- Logical ERD (crow's foot): [docs/design/erd.png](docs/design/erd.png)
+- Data dictionary: [docs/design/data_dictionary.md](docs/design/data_dictionary.md)
+
 ## Repository structure
-`docs/research/` research log · `docs/business_process/` Phase I diagram and explanation · `docs/proposal/` proposal · `docs/presentation/` slides · `data/` dataset · `innovation/` dashboard
+`docs/research/` research log · `docs/business_process/` Phase I diagram and explanation · `docs/design/` Phase II design · `docs/proposal/` proposal · `docs/presentation/` slides · `data/` dataset · `innovation/` dashboard
 
 ## References
 Japan International Cooperation Agency. (2025). *JICA project brief note: The project for rural water supply services and infrastructure management development in Rwanda*. https://www.jica.go.jp/oda/project/1904443/__icsFiles/afieldfile/2025/12/02/briefnote_02_en_1.pdf
@@ -74,3 +81,4 @@ Streamlit. (n.d.). *Streamlit documentation*. https://docs.streamlit.io/
 Water Point Data Exchange. (2021). *Water For People Rwanda 2021* [Data set]. https://catalog.waterpointdata.org/datasets/wfp-rwanda-621f8339/index.html
 
 Whaley, L., & Cleaver, F. (2017). Can 'functionality' save the community management model of rural water supply? *Water Resources and Rural Development, 9*, 56–66. https://doi.org/10.1016/j.wrr.2017.04.001
+
