@@ -62,8 +62,30 @@ DISTRICTS, SECTORS, WATER_POINT_TYPES, WATER_POINTS, FUNCTIONALITY_STATUSES, STA
 - Logical ERD (crow's foot): [docs/design/erd.png](docs/design/erd.png)
 - Data dictionary: [docs/design/data_dictionary.md](docs/design/data_dictionary.md)
 
+## Phase III – Database (PDB) Creation
+**Oracle version:** Oracle AI Database 26ai (multitenant: container database `FREE`).
+**Pluggable database:** `wed_29055_michel_aquawatch_db` (pattern GroupName_StudentID_FirstName_ProjectName_DB, lowercase, 30 characters or fewer). It is opened and its state is saved, so it opens automatically after a restart.
+**Admin user:** `michel_admin` with the DBA role inside the PDB; default tablespace `aquawatch_data`, temporary tablespace `aquawatch_temp`, unlimited quota on the data and index tablespaces.
+
+| Tablespace | Type | Initial size | Autoextend | Maximum |
+|---|---|---|---|---|
+| aquawatch_data | Permanent (tables) | 100M | NEXT 10M | 1G |
+| aquawatch_idx | Permanent (indexes) | 50M | NEXT 10M | 500M |
+| aquawatch_temp | Temporary | 50M | NEXT 10M | 500M |
+
+**Scripts** (run in this order, from the repository root; details in each file header):
+1. [database/setup/01_create_pdb.sql](database/setup/01_create_pdb.sql): create, open and save the state of the PDB
+2. [database/setup/02_create_user.sql](database/setup/02_create_user.sql): create `michel_admin`, grant DBA, test the login
+3. [database/setup/03_tablespaces.sql](database/setup/03_tablespaces.sql): create the three tablespaces, set the user's defaults and quotas
+4. [database/setup/04_archive_log.sql](database/setup/04_archive_log.sql): show the archive log mode, explain why it is a CDB setting, enable ARCHIVELOG on the local installation only
+5. [database/setup/05_verify.sql](database/setup/05_verify.sql): verification queries
+
+**Enterprise Manager Express:** EM Express is desupported in Oracle AI Database 26ai, so the Task 5 evidence uses the SQL Developer DBA panel, as the brief allows. The HTTPS port 5555 (55 plus the last two digits of the student ID) is still set in `05_verify.sql`.
+**Evidence:** the `screenshots/` folder holds the query output and SQL Developer screenshots; each shows the PDB name, the user and the date and time.
+**Next phase:** the tables from `docs/design/` are created in this PDB, tables in `aquawatch_data` and indexes in `aquawatch_idx`.
+
 ## Repository structure
-`docs/research/` research log · `docs/business_process/` Phase I diagram and explanation · `docs/design/` Phase II design · `docs/proposal/` proposal · `docs/presentation/` slides · `data/` dataset · `innovation/` dashboard
+`docs/research/` research log · `docs/business_process/` Phase I diagram and explanation · `docs/design/` Phase II design · `database/setup/` Phase III scripts · `screenshots/` Phase III evidence · `docs/proposal/` proposal · `docs/presentation/` slides · `data/` dataset · `innovation/` dashboard
 
 ## References
 Japan International Cooperation Agency. (2025). *JICA project brief note: The project for rural water supply services and infrastructure management development in Rwanda*. https://www.jica.go.jp/oda/project/1904443/__icsFiles/afieldfile/2025/12/02/briefnote_02_en_1.pdf
@@ -81,4 +103,3 @@ Streamlit. (n.d.). *Streamlit documentation*. https://docs.streamlit.io/
 Water Point Data Exchange. (2021). *Water For People Rwanda 2021* [Data set]. https://catalog.waterpointdata.org/datasets/wfp-rwanda-621f8339/index.html
 
 Whaley, L., & Cleaver, F. (2017). Can 'functionality' save the community management model of rural water supply? *Water Resources and Rural Development, 9*, 56–66. https://doi.org/10.1016/j.wrr.2017.04.001
-
