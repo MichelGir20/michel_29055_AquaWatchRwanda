@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Name        : Michel Girinshuti
 -- Student ID  : 29055
--- Group       : GROUP_NAME   (replace with your group name)
+-- Group       : wed   (Wednesday Group C)
 -- Project     : AquaWatch Rwanda - Rural Water Point Reliability and
 --               Maintenance Prioritization System
 -- Script      : 05_verify.sql
