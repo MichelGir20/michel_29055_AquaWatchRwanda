@@ -13,7 +13,7 @@
 | Size | 510,801 bytes (2,062 records) |
 | Raw file | `data/raw/wfp-rwanda-621f8339.xlsx`, stored exactly as downloaded and never edited |
 | SHA-256 | `6158e3d69b40bacde43010858b5bfb7a6e540ed465d5259a42c13063c217f51c` |
-| Date collected | Survey report dates 2015-01-01 to 2021-06-17. File downloaded by the student on November 7, 2026. |
+| Date collected | Survey report dates 2015-01-01 to 2021-06-17. File downloaded by the student on November 6, 2026. |
 | Coverage | Water For People districts: Gicumbi, Rulindo and Kicukiro. Cluster sampling, collected annually (WPDx metadata). It does not cover every water point in Rwanda. |
 | One record represents | One water point visited in one survey (one survey form submission, identified by `Instance Id`, which equals `Unique ID`). It holds the water point's location, technology and its service-level indicators (users, breakdowns, water availability, quantity, quality, overall condition). |
 | Personal data | None found (see section 3.9). |
@@ -31,7 +31,7 @@
 
 ## 3. Quality report (counts only; nothing has been fixed)
 
-All counts come from `data/profile_raw.py`, which can be re-run on the raw file.
+All counts come from `data/profile_raw.py`, which can be re-run on the raw file. The file uses three different kinds of "missing": an empty cell, the text "No Data" and the text "N/A". Spreadsheet tools and pandas silently treat "N/A" as empty, so the profiler reads it as text and counts it separately.
 
 ### 3.1 Records and keys
 
@@ -46,55 +46,59 @@ All counts come from `data/profile_raw.py`, which can be re-run on the raw file.
 
 ### 3.2 Missing values
 
-37 of 39 columns contain missing values, either an empty cell or the text "No Data". Only the two Level Of Service columns are complete.
+37 of 39 columns contain at least one missing value. Only the two Level Of Service columns are complete. In total there are 648 cells with the text "N/A" (in 9 columns) and 746 cells with the text "No Data" (in 9 columns).
 
-| # | Excel col | Column (shortened) | Empty cells | "No Data" text | Total missing |
-|---|---|---|---|---|---|
-| 0 | A | Instance Id | 1 | 0 | 1 |
-| 1 | B | Date | 1 | 0 | 1 |
-| 2 | C | Unique ID | 1 | 0 | 1 |
-| 3 | D | Latitude | 1 | 0 | 1 |
-| 4 | E | Longitude | 1 | 0 | 1 |
-| 5 | F | Elevation | 15 | 0 | 15 |
-| 6 | G | Geo Level 1 | 1 | 0 | 1 |
-| 7 | H | Geo Level 2 | 1 | 0 | 1 |
-| 8 | I | Geo Level 3 | 1 | 0 | 1 |
-| 9 | J | Geo Level 4 | 1 | 0 | 1 |
-| 10 | K | Geo Level 5 | 1 | 0 | 1 |
-| 11 | L | Geo Level 6 | 1 | 0 | 1 |
-| 12 | M | Geo Level 7 | 1 | 0 | 1 |
-| 15 | P | Has Improved Water Point (1) 1 = improved N/A = not improved ( | 4 | 1 | 5 |
-| 16 | Q | Tech Type Improved | 5 | 0 | 5 |
-| 17 | R | Tech Type UnImproved | 2057 | 0 | 2057 |
-| 18 | S | Water point is Functional or not greater than 3 months without | 77 | 27 | 104 |
-| 19 | T | Water Point Source is Protected | 81 | 1 | 82 |
-| 20 | U | # of Users | 1 | 0 | 1 |
-| 21 | V | # of Users Meets Standards (1) | 81 | 1 | 82 |
-| 22 | W | Water Point/System Out Of Service Or Broken? | 6 | 0 | 6 |
-| 23 | X | Water Point/System Number Of Times Broken Is Equal to Oncer Pe | 1488 | 0 | 1488 |
-| 24 | Y | Water Point/System Number Of Days Broken Is One Day Or Less | 1488 | 0 | 1488 |
-| 25 | Z | Water Point/ System Out Of Service For One Day Or Less Per Mon | 81 | 5 | 86 |
-| 26 | AA | Water Is Available On The Day Of The Visit (1) | 81 | 2 | 83 |
-| 27 | AB | Seconds to fill 20 liters | 409 | 0 | 409 |
-| 28 | AC | Piped or handpump? | 5 | 0 | 5 |
-| 29 | AD | FOR HANDPUMPS ONLY Handpump flow rate in L/s | 1690 | 0 | 1690 |
-| 30 | AE | FOR PIPED ONLY Liters per person per day | 781 | 0 | 781 |
-| 31 | AF | Quantity Of Water Available Meets Standards (1) | 81 | 328 | 409 |
-| 32 | AG | E Coli Meets Standard | 382 | 0 | 382 |
-| 33 | AH | Residual Chlorine Meets Standard | 382 | 0 | 382 |
-| 34 | AI | Bacteria Meets Standard | 382 | 0 | 382 |
-| 35 | AJ | Other contaminant of concern at Water Point? This may be blank | 38 | 0 | 38 |
-| 36 | AK | Other Contaminant of Concern Meets Standard | 382 | 0 | 382 |
-| 37 | AL | Water Quality Meets Standards (1) (E-Coli, Bacteria, Residual | 81 | 378 | 459 |
-| 38 | AM | Water Point/System In Good Overall Condition and Functioning | 81 | 3 | 84 |
+| # | Excel col | Column (shortened) | Empty cells | "No Data" text | "N/A" text | Total missing |
+|---|---|---|---|---|---|---|
+| 0 | A | Instance Id | 1 | 0 | 0 | 1 |
+| 1 | B | Date | 1 | 0 | 0 | 1 |
+| 2 | C | Unique ID | 1 | 0 | 0 | 1 |
+| 3 | D | Latitude | 1 | 0 | 0 | 1 |
+| 4 | E | Longitude | 1 | 0 | 0 | 1 |
+| 5 | F | Elevation | 15 | 0 | 0 | 15 |
+| 6 | G | Geo Level 1 | 1 | 0 | 0 | 1 |
+| 7 | H | Geo Level 2 | 1 | 0 | 0 | 1 |
+| 8 | I | Geo Level 3 | 1 | 0 | 0 | 1 |
+| 9 | J | Geo Level 4 | 1 | 0 | 0 | 1 |
+| 10 | K | Geo Level 5 | 1 | 0 | 0 | 1 |
+| 11 | L | Geo Level 6 | 1 | 0 | 0 | 1 |
+| 12 | M | Geo Level 7 | 1 | 0 | 0 | 1 |
+| 15 | P | Has Improved Water Point (1) 1 = improved N/A = not improved ( | 0 | 1 | 4 | 5 |
+| 16 | Q | Tech Type Improved | 5 | 0 | 0 | 5 |
+| 17 | R | Tech Type UnImproved | 2057 | 0 | 0 | 2057 |
+| 18 | S | Water point is Functional or not greater than 3 months without | 0 | 27 | 77 | 104 |
+| 19 | T | Water Point Source is Protected | 0 | 1 | 81 | 82 |
+| 20 | U | # of Users | 1 | 0 | 0 | 1 |
+| 21 | V | # of Users Meets Standards (1) | 0 | 1 | 81 | 82 |
+| 22 | W | Water Point/System Out Of Service Or Broken? | 6 | 0 | 0 | 6 |
+| 23 | X | Water Point/System Number Of Times Broken Is Equal to Oncer Pe | 1488 | 0 | 0 | 1488 |
+| 24 | Y | Water Point/System Number Of Days Broken Is One Day Or Less | 1488 | 0 | 0 | 1488 |
+| 25 | Z | Water Point/ System Out Of Service For One Day Or Less Per Mon | 0 | 5 | 81 | 86 |
+| 26 | AA | Water Is Available On The Day Of The Visit (1) | 0 | 2 | 81 | 83 |
+| 27 | AB | Seconds to fill 20 liters | 409 | 0 | 0 | 409 |
+| 28 | AC | Piped or handpump? | 5 | 0 | 0 | 5 |
+| 29 | AD | FOR HANDPUMPS ONLY Handpump flow rate in L/s | 1690 | 0 | 0 | 1690 |
+| 30 | AE | FOR PIPED ONLY Liters per person per day | 781 | 0 | 0 | 781 |
+| 31 | AF | Quantity Of Water Available Meets Standards (1) | 0 | 328 | 81 | 409 |
+| 32 | AG | E Coli Meets Standard | 382 | 0 | 0 | 382 |
+| 33 | AH | Residual Chlorine Meets Standard | 382 | 0 | 0 | 382 |
+| 34 | AI | Bacteria Meets Standard | 382 | 0 | 0 | 382 |
+| 35 | AJ | Other contaminant of concern at Water Point? This may be blank | 38 | 0 | 0 | 38 |
+| 36 | AK | Other Contaminant of Concern Meets Standard | 382 | 0 | 0 | 382 |
+| 37 | AL | Water Quality Meets Standards (1) (E-Coli, Bacteria, Residual | 0 | 378 | 81 | 459 |
+| 38 | AM | Water Point/System In Good Overall Condition and Functioning | 0 | 3 | 81 | 84 |
 
-Structural gaps (not errors): the two follow-up breakdown columns (#23 and #24) are blank in 1,488 rows because they are asked only when the water point was out of service (they are filled for 556 of the 559 rows with that answer 0). The "Functional" column (#18) contains only "Yes" (1,958 rows) or a missing value (104 rows); it holds no "No" value at all.
+Notes:
+
+- The two follow-up breakdown columns (#23 and #24) are empty in 1,488 rows by design: they are asked only when the water point was out of service (they are filled for 556 of the 559 rows with that answer 0).
+- The "Functional" column (#18) contains only "Yes" (1,958 rows), "N/A" (77 rows) or "No Data" (27 rows). It holds no "No" value at all. The 77 "N/A" rows are as many as the 77 rows that the WPDx page reports with an unusable status.
+- In column #15 the source header itself says that "N/A" means "not improved": its 4 "N/A" cells are the 4 unprotected springs.
 
 ### 3.3 Mixed types and placeholders
 
 | Check | Result |
 |---|---|
-| Columns that mix numbers and text (numbers plus the text "No Data") | 8 |
+| Columns that mix numbers and text (numbers plus the text "No Data" or "N/A") | 8 |
 | Yes/no flags stored as the numbers 1 and 0 (columns #15, 19, 21 to 26, 31 to 34, 36 to 38) | 15 columns |
 | Text placeholder "Other (please specify)" used as a technology value | 2 rows (1 improved, 1 unimproved) |
 | Rows where both technology columns (improved and unimproved) are filled | 1 |
@@ -159,7 +163,7 @@ Structural gaps (not errors): the two follow-up breakdown columns (#23 and #24) 
 |---|---|
 | Columns holding names, phone numbers, e-mail addresses or ID numbers | 0 |
 | Cells matching a phone, e-mail or long-number pattern | 0 |
-| Instance IDs whose prefix contains a first name ("joelsurvey-...") | 131 rows (all Kicukiro). This looks like the name of the survey form owner, not a person served by the water points. Phase IV will load these keys with a neutral prefix; the raw file stays untouched. |
+| Instance IDs whose prefix contains a first name ("joelsurvey-...") | 131 rows (all Kicukiro). This looks like the name of the survey form owner, not a person served by the water points. Phase IV loads these keys with a neutral prefix; the raw file stays untouched. |
 
 The contact name and e-mail on the WPDx dataset page belong to the page metadata and are not in the data file.
 

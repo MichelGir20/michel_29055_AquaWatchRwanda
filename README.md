@@ -84,8 +84,29 @@ DISTRICTS, SECTORS, WATER_POINT_TYPES, WATER_POINTS, FUNCTIONALITY_STATUSES, STA
 **Evidence:** the `screenshots/` folder holds the query output and SQL Developer screenshots; each shows the PDB name, the user and the date and time.
 **Next phase:** the tables from `docs/design/` are created in this PDB, tables in `aquawatch_data` and indexes in `aquawatch_idx`.
 
+## Phase IV – Tables, Data Loading and Validation
+**Design (Part A):** the Phase II logical design became 16 Oracle tables with 18 foreign keys, 47 check constraints and 17 explicit indexes. The final ERD is [docs/design/erd.png](docs/design/erd.png) (source: [erd.drawio](docs/design/erd.drawio)). The data dictionary, with the justification of every table, the data type and reason for every column, the delete-rule table and the foreign-key decision table, is [docs/design/data_dictionary.md](docs/design/data_dictionary.md).
+
+**Build (Part B)**, run as `michel_admin` in the PDB, in this order:
+1. [database/ddl/01_create_tables.sql](database/ddl/01_create_tables.sql): 16 tables in `aquawatch_data`, parents first, with named NOT NULL and DEFAULT
+2. [database/ddl/02_constraints.sql](database/ddl/02_constraints.sql): primary, unique, check and foreign keys, all named, ENABLED and VALIDATED
+3. [database/ddl/03_indexes.sql](database/ddl/03_indexes.sql): foreign-key, composite and function-based indexes in `aquawatch_idx`
+4. [database/ddl/04_views.sql](database/ddl/04_views.sql): 6 views (reporting, summary, WITH READ ONLY, WITH CHECK OPTION)
+
+**Load (Part C):**
+5. [database/dml/05_staging_load.sql](database/dml/05_staging_load.sql) and [05_staging_load.ctl](database/dml/05_staging_load.ctl): the raw file as text into `stg_wfp_raw` with SQL*Loader (input: `data/processed/wfp_rwanda_staging.csv`, made by `data/make_staging_csv.py`)
+6. [database/dml/06_clean.sql](database/dml/06_clean.sql): 17 cleaning steps on a copy; rows changed by each step are logged in `stg_cleaning_log`
+7. [database/dml/07_load_tables.sql](database/dml/07_load_tables.sql): parent tables first, then child tables
+
+**Tests:** [08_constraint_tests.sql](database/tests/08_constraint_tests.sql) (one rejected statement per constraint type), [09_cascade_tests.sql](database/tests/09_cascade_tests.sql) (CASCADE, SET NULL and NO ACTION demonstrated), [10_validation.sql](database/tests/10_validation.sql) (row counts, orphans, constraint status, calculated values). Test queries are in [queries/](queries/), including the execution plan before and after an index.
+
+**Result after loading:** 3 districts, 48 sectors, 220 cells, 870 villages, 8 technologies, 2,061 water points, 2,061 survey observations and 6,720 water-quality results. The calculated service score matches the source score for all 2,061 water points.
+
+**Working tables:** `stg_wfp_raw`, `stg_wfp_clean` and `stg_cleaning_log` exist only for the load and are not part of the ERD.
+**Evidence:** `screenshots/` holds the results of every script, each showing the PDB name.
+
 ## Repository structure
-`docs/research/` research log · `docs/business_process/` Phase I diagram and explanation · `docs/design/` Phase II design · `database/setup/` Phase III scripts · `screenshots/` Phase III evidence · `docs/proposal/` proposal · `docs/presentation/` slides · `data/` dataset · `innovation/` dashboard
+`docs/research/` research log · `docs/business_process/` Phase I diagram and explanation · `docs/design/` Phase II design · `database/setup/` Phase III scripts · `database/ddl/`, `database/dml/`, `database/tests/` Phase IV scripts · `queries/` test queries · `screenshots/` Phase III evidence · `docs/proposal/` proposal · `docs/presentation/` slides · `data/` dataset · `innovation/` dashboard
 
 ## References
 Japan International Cooperation Agency. (2025). *JICA project brief note: The project for rural water supply services and infrastructure management development in Rwanda*. https://www.jica.go.jp/oda/project/1904443/__icsFiles/afieldfile/2025/12/02/briefnote_02_en_1.pdf

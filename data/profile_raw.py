@@ -7,7 +7,8 @@ import pandas as pd
 PATH = "data/raw/wfp-rwanda-621f8339.xlsx"
 
 def profile(path=PATH):
-    raw = pd.read_excel(path, sheet_name=0, dtype=object)
+    # keep_default_na=False: the text "N/A" must stay text (pandas would otherwise treat it as missing); only truly empty cells are NaN
+    raw = pd.read_excel(path, sheet_name=0, dtype=object, keep_default_na=False, na_values=[""])
     C = list(raw.columns)
     m = {"file_sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
          "sheets": pd.ExcelFile(path).sheet_names, "rows": len(raw), "cols": len(C)}
@@ -16,7 +17,9 @@ def profile(path=PATH):
     m["dup_rows"] = int(raw.duplicated().sum())
     m["dup_ids"] = int(d[C[0]].duplicated().sum())
     m["id_equals_uid"] = int((d[C[0]] == d[C[2]]).sum())
-    m["missing"] = [(i, c, int(raw[c].isna().sum()), int((raw[c] == "No Data").sum())) for i, c in enumerate(C)]
+    m["missing"] = [(i, c, int(raw[c].isna().sum()), int((raw[c] == "No Data").sum()), int((raw[c] == "N/A").sum())) for i, c in enumerate(C)]
+    m["na_cells"] = sum(x[4] for x in m["missing"]); m["na_cols"] = sum(1 for x in m["missing"] if x[4])
+    m["no_data_cells"] = sum(x[3] for x in m["missing"]); m["no_data_cols"] = sum(1 for x in m["missing"] if x[3])
     m["mixed_cols"] = [c for c in C if raw[c].dropna().map(lambda v: isinstance(v, str)).any()
                        and raw[c].dropna().map(lambda v: isinstance(v, (int, float))).any()]
     t = pd.to_datetime(d[C[1]].astype(float), unit="D", origin="1899-12-30")
