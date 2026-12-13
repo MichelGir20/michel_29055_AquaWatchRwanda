@@ -4,8 +4,8 @@
 **Course:** INSY 8311 — Database Development with PL/SQL  
 **PDB:** `WED_29055_MICHEL_AQUAWATCH_DB`
 
-## 1. Merge and inspect
-These files are being added on a separate branch so the completed Phase 0–VI work remains unchanged. Review the branch before merging it into the default branch.
+## 1. Confirm the merged Phase VII files
+The Phase VII pull request has been merged into the default branch. Pull the latest repository changes before following this runbook. Existing Phase 0–VI files remain part of the project.
 
 ## 2. Confirm the Oracle environment
 Connect as MICHEL_ADMIN to service `wed_29055_michel_aquawatch_db` and run:
