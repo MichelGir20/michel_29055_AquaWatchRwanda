@@ -377,44 +377,136 @@ Whaley, L., & Cleaver, F. (2017). Can 'functionality' save the community managem
 
 ## Phase VII — Documentation, Innovation and Final Presentation
 
-Phase VII adds a Python Streamlit interface connected to the AquaWatch Oracle PDB. The interface reads live water-point KPIs and district summaries, calls the Phase V priority-scoring function, records inspections through the existing PL/SQL package, and displays the Phase VI DML-attempt audit trail.
+Phase VII completes AquaWatch Rwanda with a Python Streamlit application connected to the local Oracle PDB, a restricted application account, evidence of the live integration, end-to-end documentation and the final presentation.
 
-### Innovation application
+### 1. Innovation: Streamlit connected to Oracle
 
-- Application source: [innovation/app.py](innovation/app.py)
-- Setup and run instructions: [innovation/README.md](innovation/README.md)
-- Python dependencies: [innovation/requirements.txt](innovation/requirements.txt)
-- Local configuration template: [innovation/.env.example](innovation/.env.example)
-- Restricted application-account script: [sql/01_create_innovation_user.sql](sql/01_create_innovation_user.sql)
-- Privilege smoke-test instructions: [tests/01_phase7_privilege_smoke_test.sql](tests/01_phase7_privilege_smoke_test.sql)
+The application is implemented in [`innovation/app.py`](innovation/app.py) using Streamlit, Pandas, python-oracledb Thin mode and python-dotenv. It connects to the AquaWatch PDB as `AQUAWATCH_APP`, not as the schema owner.
 
-The application uses python-oracledb Thin mode and Streamlit. It connects as `AQUAWATCH_APP`, not as `MICHEL_ADMIN`. The app account receives SELECT on the tables required by the interface and EXECUTE only on `MICHEL_ADMIN.PKG_AQUAWATCH_APP_API`, a narrow definer-rights wrapper exposing the priority function and inspection procedure; it receives no direct DML grants on operational tables and no EXECUTE on the full operational package. Inspection writes are delegated to `PR_RECORD_INSPECTION`, so the database package and existing triggers remain responsible for business rules. Credentials belong in a local `innovation/.env` file and must never be committed. See [innovation/.gitignore](innovation/.gitignore).
+**Application identity**
 
-### Run the innovation
+| Setting | Value |
+|---|---|
+| Database | Oracle AI Database 26ai |
+| PDB | `WED_29055_MICHEL_AQUAWATCH_DB` |
+| PDB service | `wed_29055_michel_aquawatch_db` |
+| Application database user | `AQUAWATCH_APP` |
+| Schema owner | `MICHEL_ADMIN` |
+| Local application URL | `http://localhost:8501` |
 
-1. Complete Phases III–VI and confirm the PDB and required objects are valid.
-2. Review [sql/01_create_innovation_user.sql](sql/01_create_innovation_user.sql), replace its password placeholder locally, and run it in the AquaWatch PDB with an appropriately privileged account. Do not commit the edited password.
-3. Follow [innovation/README.md](innovation/README.md) to create a Python virtual environment, install dependencies, create the local `.env`, and run `streamlit run app.py`.
-4. Use [docs/phase7_runbook.md](docs/phase7_runbook.md) for the complete execution and demonstration sequence.
+**Dashboard features**
 
-XAMPP is not required. Streamlit starts its own local development server; this project interface does not use Apache, PHP or MySQL.
+1. **Overview:** reads active water-point totals, status categories and district summaries from Oracle.
+2. **Maintenance priorities:** calculates scores through `MICHEL_ADMIN.PKG_AQUAWATCH_APP_API.FN_PRIORITY_SCORE`. The demonstration evaluates at most 300 active water points per refresh.
+3. **Map:** plots stored latitude and longitude values; the application does not fabricate coordinates.
+4. **Record inspection:** submits inspection data through `PKG_AQUAWATCH_APP_API.PR_RECORD_INSPECTION`, which delegates to the existing Phase V business package.
+5. **Audit monitor:** provides read-only access to the Phase VI `DML_ATTEMPT_AUDIT` records.
 
-### Data pipeline, challenges and future work
+### 2. Observed dashboard results
 
-The end-to-end flow is represented in [docs/pipeline/data_pipeline.svg](docs/pipeline/data_pipeline.svg): source workbook and profiling → normalization and design → Oracle PDB → cleaning and loading → PL/SQL business logic → triggers, access control and auditing → Streamlit interface → reliability and maintenance outputs.
+The committed overview screenshot records these values returned by the connected Oracle PDB at the time of capture:
 
-Technical challenge areas to explain during the defence include heterogeneous source values and missing fields, normalization and referential integrity, Oracle PDB/service configuration, transaction ownership, trigger/audit behaviour, and least-privilege integration. Describe only challenges that can be substantiated from the actual work.
+| Measure | Observed value |
+|---|---:|
+| Active water points | 2,061 |
+| Functional | 1,833 |
+| Needs maintenance | 145 |
+| Unknown status | 83 |
 
-Future work includes scheduled dataset refresh, broader district coverage, authenticated role-specific workflows, notifications, configurable inspection and priority rules, richer time-series analysis, and automated integration tests.
+The district summary in the same evidence shows:
 
-### Phase VII security and evidence
+| District | Water points | Functional | Functionality (%) |
+|---|---:|---:|---:|
+| Gicumbi | 860 | 742 | 86.28 |
+| Kicukiro | 577 | 541 | 93.76 |
+| Rulindo | 624 | 550 | 88.14 |
+| **Total** | **2,061** | **1,833** | — |
 
-The Streamlit application is intended to use a restricted database account. It does not receive the Phase VI test-date override privilege. The inspection workflow calls the existing definer-rights PL/SQL package rather than issuing direct DML from the interface. The Phase VI audit monitor is read-only.
+These are application/database snapshot values, not current nationwide estimates. The underlying dataset covers sampled Water For People districts of Gicumbi, Kicukiro and Rulindo; it is not a complete inventory of every water point in Rwanda.
 
-Capture genuine screenshots only after running the application against the actual PDB. Evidence instructions are in [innovation/screenshots/README.md](innovation/screenshots/README.md). Do not fabricate outputs or include credentials.
+The maintenance queue screenshot shows real water-point identifiers and scores returned by the Oracle package function. The map screenshot shows plotted records from stored coordinates. The audit screenshot shows records read from the Phase VI attempt-audit table.
 
-### Final presentation
+### 3. Restricted application API and security
 
-The ten-slide structure is documented in [docs/presentation/PHASE7_PRESENTATION_OUTLINE.md](docs/presentation/PHASE7_PRESENTATION_OUTLINE.md). The required PowerPoint file must still be exported, reviewed and saved as `docs/presentation/GrpWED_29055_Michel_AquaWatchRwanda_presentation.pptx` before submission. The outline is not itself the final PowerPoint deck.
+The Phase VII application uses the narrow definer-rights wrapper [`plsql/packages/03_pkg_aquawatch_app_api.sql`](plsql/packages/03_pkg_aquawatch_app_api.sql). It exposes only `FN_PRIORITY_SCORE` and `PR_RECORD_INSPECTION`, delegating to the established Phase V package.
 
-The Phase VII implementation and verification sequence is documented in [docs/phase7_runbook.md](docs/phase7_runbook.md). No live Oracle test, screenshot capture, presentation submission or email submission is claimed by these source files.
+The application account receives SELECT privileges on the tables needed by the dashboard and EXECUTE on `PKG_AQUAWATCH_APP_API`. It is not granted EXECUTE on the full operational package, direct INSERT/UPDATE/DELETE privileges on operational tables, or the Phase VI test-date override privilege. Inspection writes therefore go through database-side validation and existing Phase VI triggers.
+
+| File | Responsibility |
+|---|---|
+| [`sql/01_create_innovation_user.sql`](sql/01_create_innovation_user.sql) | Creates the restricted `AQUAWATCH_APP` account and required grants. |
+| [`plsql/packages/03_pkg_aquawatch_app_api.sql`](plsql/packages/03_pkg_aquawatch_app_api.sql) | Exposes only the two application operations. |
+| [`tests/01_phase7_privilege_smoke_test.sql`](tests/01_phase7_privilege_smoke_test.sql) | Checks PDB context and application privileges. |
+| [`innovation/.env.example`](innovation/.env.example) | Documents local connection variables without credentials. |
+| [`innovation/.gitignore`](innovation/.gitignore) | Excludes local secrets and Python environment/cache files. |
+
+The actual password belongs only in the local, untracked `innovation/.env` file. Never commit database credentials. XAMPP is not required: Streamlit runs its own local development server and this innovation does not use Apache, PHP or MySQL.
+
+### 4. Dataset, database design and pipeline
+
+The source is the Water For People Rwanda 2021 dataset published through the Water Point Data Exchange (WPDx). The raw workbook is [`data/raw/wfp-rwanda-621f8339.xlsx`](data/raw/wfp-rwanda-621f8339.xlsx); the dataset card is [`data/dataset_card.md`](data/dataset_card.md). The workbook contains 2,062 data rows and 39 columns, including one placeholder row without a water-point identifier; 2,061 rows have identifiers. The dataset card documents the CC BY 4.0 attribution basis, missing-value patterns, mixed types, date range and geographic limitations. Cite WPDx and retain attribution when reusing the data.
+
+The relational design is documented in [`docs/design/normalization.md`](docs/design/normalization.md), [`docs/design/erd.png`](docs/design/erd.png) and [`docs/design/data_dictionary.md`](docs/design/data_dictionary.md). The implemented schema includes 16 tables, 18 foreign keys, 47 check constraints, 17 indexes and 6 views. The Phase IV load includes 2,061 water points and 2,061 survey observations, with 3 districts, 48 sectors, 220 cells, 870 villages and 8 technologies.
+
+The end-to-end pipeline is shown in [`docs/pipeline/data_pipeline.svg`](docs/pipeline/data_pipeline.svg):
+1. WPDx source workbook and raw-data profiling.
+2. Data-quality assessment, normalization and relational design.
+3. Oracle PDB, schema and tablespace setup.
+4. Staging, cleaning and loading.
+5. PL/SQL business logic and analytical queries.
+6. Trigger-enforced policy, role-based access and autonomous audit logging.
+7. Streamlit connection through the restricted application API.
+8. Reliability summaries, maintenance-priority queue, map and audit review.
+
+The Phase I process model is available in [`docs/business_process/business_process.drawio`](docs/business_process/business_process.drawio) and [`docs/business_process/business_process_diagram.pdf`](docs/business_process/business_process_diagram.pdf).
+
+### 5. Phase VII execution and verification
+
+The local setup sequence is documented in [`docs/phase7_runbook.md`](docs/phase7_runbook.md) and [`innovation/README.md`](innovation/README.md):
+1. Confirm the AquaWatch PDB and Phase IV–VI objects.
+2. Compile `PKG_AQUAWATCH_APP_API` as `MICHEL_ADMIN`.
+3. Create or verify `AQUAWATCH_APP` and its grants.
+4. Run the Phase VII privilege smoke checks.
+5. Create a Python virtual environment and install `innovation/requirements.txt`.
+6. Copy `.env.example` to a local `.env`, enter the local password, and run `streamlit run app.py`.
+7. Exercise the five dashboard sections and compare application results with SQL queries in SQL Developer.
+
+The student reports that the local application walkthrough and database integration completed successfully. The committed screenshots provide supporting visual evidence. The inspection screenshot illustrates the inspection form; show the returned inspection ID and resulting database row during the live defence.
+
+### 6. Phase VII evidence
+
+Genuine screenshots are committed under [`innovation/screenshots/`](innovation/screenshots/):
+
+| Evidence | Screenshot |
+|---|---|
+| Oracle PDB and object verification | [`phase7_01_oracle_environment.PNG`](innovation/screenshots/phase7_01_oracle_environment.PNG) |
+| Restricted API compilation | [`phase7_02_app_api_compilation.PNG`](innovation/screenshots/phase7_02_app_api_compilation.PNG) |
+| Application-user privileges | [`phase7_03_app_user_privileges.PNG`](innovation/screenshots/phase7_03_app_user_privileges.PNG) |
+| Live dashboard overview and KPIs | [`phase7_04_dashboard_overview.PNG`](innovation/screenshots/phase7_04_dashboard_overview.PNG) |
+| Oracle-calculated maintenance priority queue | [`phase7_05_maintenance_priorities.PNG`](innovation/screenshots/phase7_05_maintenance_priorities.PNG) |
+| Water-point map | [`phase7_06_water_point_map.PNG`](innovation/screenshots/phase7_06_water_point_map.PNG) |
+| Inspection form | [`phase7_07_successful_inspection.PNG`](innovation/screenshots/phase7_07_successful_inspection.PNG) |
+| Phase VI audit monitor | [`phase7_08_audit_monitor.PNG`](innovation/screenshots/phase7_08_audit_monitor.PNG) |
+
+The screenshots show the captured environment and application screens; live values may change as the database is updated. They do not replace a live demonstration.
+
+### 7. Challenges, limitations and future work
+
+Engineering considerations include inconsistent source representations of missing values (empty, `N/A`, and `No Data`), mixed data types, normalization of repeated geographic names, Oracle PDB/service configuration, transaction ownership between PL/SQL and the caller, trigger/audit behaviour, and integration through a least-privilege database account.
+
+The dataset is a historical snapshot of sampled districts, not a live nationwide inventory. Its source data does not provide the complete inspection and maintenance history; those operational records are created through AquaWatch workflows. The dashboard's priority view is capped at 300 active water points per refresh.
+
+Future enhancements include scheduled data refresh, wider geographic coverage, authenticated role-specific workflows, notifications, configurable inspection and priority rules, trend analysis and automated integration tests.
+
+### 8. Final presentation and defence
+
+The final presentation contains no more than ten slides and is stored at [`docs/presentation/GrpWED_29055_Michel_AquaWatchRwanda_presentation.pptx`](docs/presentation/GrpWED_29055_Michel_AquaWatchRwanda_presentation.pptx). The supporting speaking guide is [`docs/presentation/SPEAKER_NOTES.md`](docs/presentation/SPEAKER_NOTES.md).
+
+Recommended live demonstration order: repository and README → PDB identity → PL/SQL package/function → policy trigger and audit decision → Streamlit overview → priority queue and map → inspection workflow → audit monitor → data pipeline and future work.
+
+### References
+
+- Water Point Data Exchange. (2021). *Water For People Rwanda 2021* [Data set]. https://catalog.waterpointdata.org/datasets/wfp-rwanda-621f8339/index.html
+- Oracle. (2024). *Oracle Database PL/SQL language reference* (21c). https://docs.oracle.com/en/database/oracle/oracle-database/21/lnpls/
+- Streamlit. (n.d.). *Streamlit documentation*. https://docs.streamlit.io/
+- python-oracledb. (n.d.). *python-oracledb documentation*. https://python-oracledb.readthedocs.io/
