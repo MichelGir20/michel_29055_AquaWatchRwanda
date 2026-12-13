@@ -1,5 +1,53 @@
-83D%2BYW%2BpKs9fpmOYwTC9H3dmkbSs68kNFoI%2FzU2t2QgodIbo0VwJCFRM9A9Nu7LBi56GWw1zCKQLasFeNmHK0AIxGyyKGWR4TRh5esS11E1OHYAk%2BqKBzaruihrXNMXebsbeeV2Xv8eTTYEYfYac3t%2FWBx0amEgG0%2FoZQb3A4Olzdi9wGgJ2uU%2FvQUdKfdP%2B4tZ1ulXyPk3E%2FPhdItI8NfkmI9MzofzSkQqquyyTmU6RVfWzAuLx%2B9evOkLXPAN6XjxsOQDazv5wG%2FmHrTMS9NQscNOGLzDHd3NLtn%2Fma8ATzMBmeTO284WAtMmAqbRhsBQkf4RvPWeCuf7b4nRCcHNc0bgqsLA%2BHT1hVb%2B5j9f%2FlAFiGm324SrBZE9V498LU1LOimLpUFV27SxfzNrcuYXx9fsl1Y1hg8dZ3%2ByX7FzTOvcnP3CBPJz9CWo9HC4jPljPq0Avqe041uixxErgiBcliDLAWttp1m6XhNY220DKwKe%2BwG758qV2oCdF%2F04kzzrqiksrNhYwSwDCyb0W0geId89hqcdhvEacF92C0tE%2B%2F%2BoegAFHHChZSiMQZFL177lEhcPDmMcJrC6lfsXReZdyN3%2B6kRIXzVP%2BLfULsK1r5XuBa2uJv%2BaFnaVdIR7rr2pjRo%2FsyL7MmVZltyoLPIyRQplFGMYkoRK45SdLVMxS%2BCpxYcF7DhP2fVkSbuSBWvBvL88%2FZ2DX4DwJi30NRMDRiFFGUO5XEo5IEXkfgCQ9CNGiNRDMmz%2FuK8oguyK%2FwM%3D%3C%2Fdiagram%3E%3C%2Fmxfile%3E)
+# AquaWatch Rwanda: Rural Water Point Reliability and Maintenance Prioritization System
 
+**Student:** Michel Girinshuti | **Student ID:** 29055
+**Course:** INSY 8311 – Database Development with PL/SQL | **Instructor:** Eric Maniraguha
+**Academic year:** 2026–2027, Semester I
+
+## Problem statement
+Rural water points in Rwanda can become partly or fully non-functional, leaving communities without reliable water. Nationally, 87% of rural households use an improved drinking-water source, yet non-functioning sources are the most common reason households give for not using their nearest source (NISR, 2025). Weak operation and maintenance is cited as a main cause of low operational rates in rural piped systems (JICA, 2025). Existing national tools collect and map water-system data, but public documentation does not describe a transparent, rule-based way to rank water points for maintenance with an audit trail. AquaWatch fills that gap at prototype level.
+
+## Objectives
+**Main objective:** Design and implement an Oracle database with PL/SQL that organizes water-point data and supports maintenance prioritization for the sampled districts in the Water For People Rwanda 2021 dataset.
+
+**Specific objectives**
+1. Normalize the WPDx survey data into 3NF tables and load it with documented cleaning rules.
+2. Record inspections and maintenance work through PL/SQL procedures with exception handling.
+3. Calculate functionality rates and maintenance-priority classes with functions and a package.
+4. Enforce business rules and audit changes with triggers.
+5. Deliver a Streamlit dashboard connected live to the Oracle database.
+
+## Data source
+Water Point Data Exchange (2021). *Water For People Rwanda 2021*: 2,057 valid records, sampled Water For People districts, reports from January 2015 to June 2021.
+Link: https://catalog.waterpointdata.org/datasets/wfp-rwanda-621f8339/index.html
+Licence: WPDx states that data providers license data under CC BY 4.0 (https://www.waterpointdata.org/?p=1507); attribution is given here. To be re-confirmed when the file is downloaded.
+**Limitations:** the data is a snapshot of sampled districts, not all Rwandan water points, and it is not current national data. Records with missing functionality status are stored as "Unknown", not guessed.
+
+## Innovation
+**Option:** User interface. **Tool:** Python Streamlit with python-oracledb. The app shows district reliability, maps and priority lists, and records inspections by calling PL/SQL procedures. All rules stay in PL/SQL. Documentation will be in `innovation/`.
+
+## Planned tables (preliminary)
+Final design (Phase II): DISTRICTS, SECTORS, CELLS, VILLAGES, TECHNOLOGIES, WATER_POINTS, SURVEY_OBSERVATIONS, WATER_QUALITY_TESTS, WATER_QUALITY_RESULTS, FAULT_REPORTS, INSPECTIONS, WORK_ORDERS, MAINTENANCE_RECORDS, TECHNICIANS, APP_USERS, AUDIT_LOG. See `docs/design/`.
+
+## Planned PL/SQL features
+| Feature | Where it is used |
+|---|---|
+| Procedure `record_inspection` | Saves an inspection and updates the water point's current status |
+| Procedure `open_work_order` / `close_work_order` | Creates work orders and closes them after the repair is verified |
+| Function `fn_priority_score` | Scores a water point from status, days since inspection, repeat failures and technology |
+| Function `fn_functionality_rate` | Percentage of functional water points per district |
+| Explicit cursor | Loops through overdue water points to build the maintenance alert list |
+| Package `PKG_AQUAWATCH` | Groups the procedures and functions above |
+| Trigger (business rule) | Blocks maintenance work on a decommissioned water point |
+| Trigger (integrity) | Stops a work order closing before its opening date |
+| Audit triggers | Write every insert, update and delete on key tables to AUDIT_LOG |
+| Restriction trigger | Blocks changes to master data in restricted periods and logs the denied attempt |
+| Custom exceptions | `e_decommissioned_point`, `e_invalid_status`, with clear error messages |
+
+## Phase I – Business Process Modeling
+**Selected process:** Water Point Fault Reporting, Inspection, Prioritization and Repair. A community fault report or an overdue inspection leads to inspection, priority scoring, technician assignment, repair, independent on-site verification and closure. The diagram has two BPMN pools (the community, and the District WASH Office with AquaWatch), four decisions (valid report, maintenance required, critical, working after repair) and a nightly scheduled check. Audit triggers, the management dashboard and the monthly archive are described as supporting processes.
+**Modeling tool:** diagrams.net (draw.io), BPMN with swimlanes.
+**Published diagram link:** [[AQUAWATCH BUSINESS PROCESS DIAGRAM LINK](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=business_process.drawio&dark=auto#R7V1bc6O4Ev41rpp9OCkQ98fETmanai45k5md2qdTCihYJxh5hIiT/fUrAcLmkgRIbBGc1GSCBQah7+tWq1tqzYz56v4GR2hmnM+00xnQxD9jHmAYUrjiH3AwMxYzAODvFG4g85f/uV6vYl7Az8VwhfKzp/zsL3GWl16nCY5RkvDDNSV+dgQq95dPWd1/pHC9/EICFPGS4D6/GdBMN39A8JCX6Dqw85KQygrp24Ir/E9RD10rSlMcoKRyISMkYnhdLfRJHCOfVcogpWRTveyGRNWnrmGIGgVXPoyapb9wwJbyxTRte+JPhMMlK1+wOLOC8uqiIFnCgGx2ipotKduTEsIePb1t9DmKoh1ki+fMwEX/75bvSVHMXn47X2+5YVGUsAfZugzd83NnS7aKeIHOD2GEw5gfR+hGnLlDlGGOxmlRvMJBIL58dkNiVrBFtGT+ubixXnyek4jQ7EGG7tieO+fleRXuYJS2EP77BsYBFK90DmauNvMMfsxPIsr/XhLMXwRoFzCNxN/vaE145eJwBub846c4WXMCYhLnny8pJhQz/A/MyzR+6/xbENOiFvzl0P1O2zzdzDvChsgKMfrAPy93uGeY+X03W6LqliRqKZL5x4eqmMFCTMLyzl2h59cU6A8gCTgYSXTQJIWV/bSR4gv2l5km+4gpjpNlyrB4hzmYnTkCa36NBjyNf3m39OvV3/yPawjub4vPLr98FRqwVMQrGCDRCvG2NDmJkeDUh4DCzQkmf+yHIAA0CQKeJohpKyWI0YUglKRxgMR3tCpPeH8Y7eB9kf3w8oRRcot2zuQ/5Rmp6fWTVnbsBxzd0JroePaT6Hhqxdfsj85miRm6WkNfnN1wo6GK2JLrzH+4lMKouL4G4dxb2IvFkxC29QRPKAGQ/bTBPCerVRpj9pCrbYoS/pZcm9+hom2BNudvzuAt2pNCb6OEbY+YENbxiKtj9RdXYKqFx560vC4wfwj2RT/66/TqT/7n280N9nNp5ZdrO6beoRhhgDHzwXk1cY1JjJ5E+VCdqNnEQPeAW0HBAqNCwT24VJ7b54sL/XmpHCKFXyAfJqEYxpngzQmhAY4hI/vqIlsAl+OgccLtTU/ovCYGzwmd4SpFQSriiQjdBUaR8C4UToi9CVsL0E8Lm2qYO3mh3paw2U0MnhM2y1GLQic3z5sRth/IX8bYxzA+HMJPS5lqfF/PSzMWKQMDpMwx1KJweG/MPqVs1y9/9ZAwtDoc0k9Lm1qcE9YF5mQJ1+JwdR+KwNyJCPWdFIW7CEvX+Wd4jaJLkuAsWGEsrgljZMUviMSJM+jfhhlzanJa97wzst5xz/u8gohffbZGFPMWEscL/jZ4naDLbdEZSVmEY04fGcLTasRpCeiUxCm+zEsTJqI3NBB8fFhdE/GOIYoRFfRtUhScOwuj3ZoqIjwx4S/HZWUvvDPsJu2qrj0dOBXe6YajkHespymlP69eIPUlwi3KZaD7b5c3xhO8SXi1cByeFUTPONdggn4yk4E+fnBT8IIR/t/j3qa9+JZauiNQ1VK651bpAlSqKcR1xbui2iXcY2+QV6VewfK9tvqNN+mualuhJMkmLzQF5MzR53prtPtTfEPoSug0jdyI/1Lmc1YoU3GuXe1bFeu4ngOVSeg4kOu4kOuzbJ6D1HK0UHsjUWfAsRQyI+zU+7UqsxAytIEPoJs+y7VBP2VW6oon9RldktV1muzqs+vyCcJUyuv5mJrb6iE5RpOKCN37UZrgO/Rx84jB/8TEnC1XVQ/55FS1HU6a1fGeISdDyIGAqyukJBpOyUn2r492lPzeKxGC6NlVfke/U5TkmvD/vDrqBgJGbQDqaUo7yZ7enhd3kufG+eLCeFJFvGYn6baRwRCd5BXMpn6MpIM0QbWDdJQ6AVlP79NbM51aWWFmrPCXKEijfErfdg6oIlZY+pjMJpa8d1I9vFWMP4T281V9FeyIBFE4Df1bZQO5mq9KbRfVjXUT66KuMmfVp4C/Mb4RCBJOgyCt6qVE4XjOqDDEVTpVkfWcqTiJ7srKCJJzYSYXJFDkEyoObnAc8FuoY4hd67oMT+mIv5Mv6H3EP+kRv+NUR/ympnI5BOs5f3cS3ZotlNYcRn4aiSG8WIqYLax6UKanXK3ak6kdeIWdhuPvemrSesqzx+SZZD3nlU9CTzmZLwBlNlVKQ5StFYURUugh8moeIsUmd8957pNghStYcRoIUmSzBmJCV1C0yu8UpQrnCmjWmPow1nNO/CRGY14ed73DaMMPIixCDfMMgUT0lZwwe55n2oUnujUqd6Jcrn5UOkTXMhOYotz+3RB6y//wQfu+lp12IQawR6VAuqWbmJgG0eX0tCyjhLYpElWsi0QV0r+jdhqH4VQ1iK005QTrlnJiakTJ5vj8xcdXmWOYSsZkeUn4AE+hIWK6VT2i2OnXKYr5Ppie9GBat029wknFXr++SVCmYfRkMy7mEUmaNo+wktN1kJtDCYMsVRjWskflDWR9c7JMgyxmbgiRNYobbFFFDEcblfelb26WaRg+1q4WqU/cEnoEZxPiy0KVhHFHNXXHB50I83hyNpq/fb/sbINS+H3fD2Z6c9aLTB0hJ2Z6oCrisqtWhFin+OAYEJurQszSqoESF6gMlPigU6TkuBHzqogZQGlGQtApijEGxJRpReBUh0+eqVbGOgUXxoDYT1WI2TUZM9Vm/ZTr68ePmDIZc92qjCnux4wXZns+AhnTtZrpoVgtysyE75A9DplujEvKOjkCxwCZMr2olwsTxmEuGp3ccWOAjL/mXJ2kGea4JO3N+D6Ujct006pKmm2rhewtOT8USpplVyVNta3/Zjwg6iCzR2bsvxkXiDrIHHdcxv67D+RZyNxRORqDXgunY5Jlt3gmXredB/KtnOUhygNIb7+JcBoTr66daCIOl+RouoMCe88u1O64FLvrsuoGjS4OkKOhZVV0LUGoXksYA2S8SA2lOo343yn1CKV2N/iyI6ENryk/Cln2OvtcO/s80eza+h/TU7n8Pui1JO2daHXniZye6ZPVOkLtjFOs2CyrapLaQCXhfNmX97Vvhs5i7LoBXQPbv9GedESLgSMDX+VkBfvEqoDmuCq7I9/sZOKMALSv5HCYgSpmtcnzrmUqRWxgzOCYxMwFXk3MTM1TCtrAqMERiZmr1TOPaEoRGxg0OCYx08sdmKVqNJXOljQHRgyOSMp0TRaU9ofS6ZLmwIjBUYmZ7VSXN1i6WkN/YLjgmMTM0apiptr+GBguGArZoxjVsGxA9pHXSvuLXxXMSsehcXEwGMv9GsrxWs32N9Xa/gNDCHuDsXS0NIEUnyv7UDa9J79TTMU6lz3hK2dX7eJb22i93C5WiqmlNBAra/MW8OVdkjanOPu+ShH1jCqEjtrhuXVgh8pwTcubSftF6C2Ow6Zwwps8j0GxTF2hiHLrp+ZXl9uVKAK4k/9FOtb5VQzD6DvyGYzDqIOTvQjzNrZ6e3ZXvq5mUrFo73N2We6fb+Fet/3h0gBnmzHxSoeIJgKUlJEVzJ4c5XkOitSmiFdIFHz6enX+/cdMpsb4ebk4/XE+K/IgsKVYI3iLxIUMXkfC6NY+pIlccSySMxdH4myRrKcICIljkm3Bmt86zpL6ZNVN/hAQiiec/lx8+vG/z98+nuyH0S2LDE2jymhT7scqjQrbVUroYnCBghBV6NzGcJJSX1KcNVgvbiGVVsHXR3ecRHFwSinZ8I/XEfFv86ILHMkL+i1ZzevCIA1RUWW5WVotm8EAfCmKOKPvqq2jCCxzGFisqaJGBdZ2q7JpwWUNhAuMG67w8LLV5d7yCfzl4cPOfbJsTEm/u2xre1nkcirjQVX1bchkSs+TqUGsvKLdmi3jYdlye2WtPYy14ciVjNw1Z1oqxpkmWGiS3bc7sD8wxg2W3HnoGPsDq27Oa9bU+gNvIGuTkeuYZIo6Ru6l3ns8N3KwjlnHAKs6ncWQmV/76ZhH7193Sez9/pOzmeWKrt460hy51FnHK3X29FkLBrLWGjdr5cZR0+rYBzpqZWOMFSy5pdIxqhjXrs1TlbGC6aiYgR7r0bNWP+Ke0a1N/ATSsfFK9qLueAd+wAT79qGxB3vcghdO0YtrD3W5j90x6EwRrKEu97GD5U4RrKEud3fkYHnHa37oQJyatM/dHupzd95p+2Zo64Gp0VbOjehNW2/ktJXDg6PkrQFq4YfJDZacoe572RLjJe4RT9XSTZmUYrJ2gjPUgy95MV7iHt6HP17iTs8v7AyMZpS8GCtxw8PPU+hCixeiNdSLP/bwtj5Fb6Iz0PU7frSOeA6Q7tQmnk+wTxjoBS95MVrivns9ZlP2egwMCJS9z2h5e8xBbt2d/MxuZ2hwpNPgcYepAUyW5Zam4sMlZAxRsTCZy45mVsmc7SG7y2UtYyykrLziTmQdyMsq13Tlu9HO98OPObuw6YUgDw0l6J1m+b09lCe62FRqq/0sNu0Gs0jfY3SCuQahlf10hjA4vFfzAAAOdUK/opweDMApalqZy3dPztiRIThFz4nMhjh0k44i+Upb9p4nNlR/fCuOzyhEIplJVvzKqUpA0V/spCqRHob76hWF/atrMtqlCJxOOVm3oyXR8s9k24HUl7gImeifqb5tHFXPOt9A9c90BbN0NzC53Q+2cs+7HWy9Kra6VgdXU5qGxu2UvPUVwT03zhcXxuuDe/WQMLQq0dU+XH7m7XL1389/HAxqvZZxCGjWuLB+4T5xz6W4GpzQSqSQmlMEGSpqPwezMyc//i5+eRthdNdy9qf4XQet31yIXxSh7ByvBG926i9xdpsPK0hvOaFFeqoEB6IIQX9Z0GdPlAHNtHqWXaWMYdUpI+Nuiijzwj3q9kaZRW6JCUyFsSWqL/BeoSSBoYDzGrENQnFed/5wvIaZj6rBEsItuKC8AacSzFo7IT6GeYaz+lc+0vzGPqZ+hMqvZuPlPB+an7kFyxM+r2oaZU/ZuYjuPHZ/1gZoU1PP9UkyI6Yi0r1wl729ke5nkmfbi0VWPYFakYdPpswLMEU+i3gziheWqfcKSvHRAJWEomksrmdL3rGGQutkdsnp7xT+gixTQ7L3Es1Aic/5Q9GecucNo4gMTe+TItk1lBDWcoX013LzY/mFBKh6l+xsgGFI4ao4UXyBmyMoL/kX)]
 **Supporting documents:**
 - Diagram, process definition, actors and data-activity table: [docs/business_process/business_process_diagram.pdf](docs/business_process/business_process_diagram.pdf)
 - One-page explanation: [docs/business_process/business_process_explanation.pdf](docs/business_process/business_process_explanation.pdf)
@@ -8,20 +56,15 @@
 **Entities revealed by the model (for Phase II):** FAULT_REPORTS, WORK_ORDERS (one authorized job) kept separate from MAINTENANCE_RECORDS (one row per repair attempt), INSPECTIONS (scheduled, routine and verification), AUDIT_LOG.
 
 ## Phase II – Data Sourcing, Normalization and Logical Design
-
 **Raw data:** `data/raw/wfp-rwanda-621f8339.xlsx` (2,062 rows, 39 columns), stored exactly as downloaded. Source, licence, size and the quality counts are in [data/dataset_card.md](data/dataset_card.md). The counts can be re-run with `python data/profile_raw.py`.
-
 **Design:** the raw table becomes 9 related tables in 3NF (DISTRICTS, SECTORS, CELLS, VILLAGES, TECHNOLOGIES, WATER_POINTS, SURVEY_OBSERVATIONS, WATER_QUALITY_TESTS, and the junction table WATER_QUALITY_RESULTS), joined to 7 tables from the Phase I process (FAULT_REPORTS, INSPECTIONS, WORK_ORDERS, MAINTENANCE_RECORDS, TECHNICIANS, APP_USERS, AUDIT_LOG).
 - Normalization from UNF to 3NF with real rows and the field mapping: [docs/design/normalization.md](docs/design/normalization.md)
 - Logical ERD (crow's foot): [docs/design/erd.png](docs/design/erd.png)
 - Data dictionary: [docs/design/data_dictionary.md](docs/design/data_dictionary.md)
 
 ## Phase III – Database (PDB) Creation
-
 **Oracle version:** Oracle AI Database 26ai (multitenant: container database `FREE`).
-
 **Pluggable database:** `wed_29055_michel_aquawatch_db` (pattern GroupName_StudentID_FirstName_ProjectName_DB, lowercase, 30 characters or fewer). It is opened and its state is saved, so it opens automatically after a restart.
-
 **Admin user:** `michel_admin` with the DBA role inside the PDB; default tablespace `aquawatch_data`, temporary tablespace `aquawatch_temp`, unlimited quota on the data and index tablespaces.
 
 | Tablespace | Type | Initial size | Autoextend | Maximum |
@@ -38,13 +81,10 @@
 5. [database/setup/05_verify.sql](database/setup/05_verify.sql): verification queries
 
 **Enterprise Manager Express:** EM Express is desupported in Oracle AI Database 26ai, so the Task 5 evidence uses the SQL Developer DBA panel, as the brief allows. The HTTPS port 5555 (55 plus the last two digits of the student ID) is still set in `05_verify.sql`.
-
 **Evidence:** the `screenshots/` folder holds the query output and SQL Developer screenshots; each shows the PDB name, the user and the date and time.
-
 **Next phase:** the tables from `docs/design/` are created in this PDB, tables in `aquawatch_data` and indexes in `aquawatch_idx`.
 
 ## Phase IV – Tables, Data Loading and Validation
-
 **Design (Part A):** the Phase II logical design became 16 Oracle tables with 18 foreign keys, 47 check constraints and 17 explicit indexes. The final ERD is [docs/design/erd.png](docs/design/erd.png) (source: [erd.drawio](docs/design/erd.drawio)). The data dictionary, with the justification of every table, the data type and reason for every column, the delete-rule table and the foreign-key decision table, is [docs/design/data_dictionary.md](docs/design/data_dictionary.md).
 
 **Build (Part B)**, run as `michel_admin` in the PDB, in this order:
@@ -63,8 +103,8 @@
 **Result after loading:** 3 districts, 48 sectors, 220 cells, 870 villages, 8 technologies, 2,061 water points, 2,061 survey observations and 6,720 water-quality results. The calculated service score matches the source score for all 2,061 water points.
 
 **Working tables:** `stg_wfp_raw`, `stg_wfp_clean` and `stg_cleaning_log` exist only for the load and are not part of the ERD.
-
 **Evidence:** `screenshots/` holds the results of every script, each showing the PDB name.
+
 
 ## Phase V – PL/SQL Development
 
