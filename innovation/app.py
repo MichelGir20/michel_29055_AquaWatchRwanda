@@ -81,7 +81,7 @@ with overview:
 
 with priorities:
     st.subheader("Maintenance priority queue")
-    st.write("Priority scores are calculated by MICHEL_ADMIN.PKG_AQUAWATCH.FN_PRIORITY_SCORE.")
+    st.write("Priority scores are calculated by MICHEL_ADMIN.PKG_AQUAWATCH_APP_API.FN_PRIORITY_SCORE.")
     points = qdf(f"""
         SELECT water_point_id, current_status FROM {obj('WATER_POINTS')}
         WHERE is_active='Y' ORDER BY water_point_id FETCH FIRST 300 ROWS ONLY
@@ -92,7 +92,7 @@ with priorities:
         scores = []
         with connection().cursor() as cur:
             for point_id in points.water_point_id:
-                cur.execute(f"SELECT {obj('PKG_AQUAWATCH')}.FN_PRIORITY_SCORE(:id) FROM dual", {"id":point_id})
+                cur.execute(f"SELECT {obj('PKG_AQUAWATCH_APP_API')}.FN_PRIORITY_SCORE(:id) FROM dual", {"id":point_id})
                 scores.append(cur.fetchone()[0])
         points["priority_score"] = scores
         st.dataframe(points.sort_values("priority_score", ascending=False, na_position="last"),
@@ -145,7 +145,7 @@ with inspection:
                     inspection_id = cur.var(oracledb.NUMBER)
                     new_status = cur.var(str, size=20)
                     new_status.setvalue(0, status)
-                    cur.callproc(f"{DB_SCHEMA}.PKG_AQUAWATCH.PR_RECORD_INSPECTION", [
+                    cur.callproc(f"{DB_SCHEMA}.PKG_AQUAWATCH_APP_API.PR_RECORD_INSPECTION", [
                         point_id, inspector_options[inspector_label], kind, planned,
                         condition or None, notes or None, inspection_id, new_status
                     ])
