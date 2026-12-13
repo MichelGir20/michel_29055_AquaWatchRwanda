@@ -23,10 +23,10 @@ Confirm the expected PDB and that the Phase IV–VI objects exist and are valid.
 ## 3. Create the restricted app account
 Review `sql/01_create_innovation_user.sql`, replace the placeholder password locally, and execute it as MICHEL_ADMIN in the AquaWatch PDB. Never commit the edited file with the actual password. If the user already exists, do not rerun CREATE USER; inspect grants and apply only missing ones.
 
-## 4. Verify privileges
+## 5. Verify privileges
 Run `tests/01_phase7_privilege_smoke_test.sql` as MICHEL_ADMIN. Then connect as AQUAWATCH_APP and run the commented SELECT and function checks. Confirm no direct operational-table DML grants exist.
 
-## 5. Run Streamlit on Windows
+## 6. Run Streamlit on Windows
 From the repository's innovation folder:
 
 ```bat
@@ -40,7 +40,7 @@ streamlit run app.py
 
 Set the local password in `.env`. The browser normally opens at http://localhost:8501. XAMPP is not required: Streamlit provides its own local web server; Apache, PHP and MySQL are not used.
 
-## 6. Demonstration sequence
+## 7. Demonstration sequence
 1. Overview: show active water-point KPIs and district summary.
 2. Priority queue: show Oracle package function scores.
 3. Map: explain that only stored coordinates are plotted.
@@ -49,12 +49,12 @@ Set the local password in `.env`. The browser normally opens at http://localhost
 
 Do not claim the live demonstration is complete until these actions have been executed against your own PDB.
 
-## 7. Pipeline, challenges and future work
+## 8. Pipeline, challenges and future work
 The pipeline is source workbook → profiling/normalization → Oracle PDB → cleaning/loading → PL/SQL business logic → trigger/security/audit → Streamlit → management outputs.
 
 Discuss only challenges you can substantiate and explain: heterogeneous source values and missing fields, normalization and referential integrity, PDB/service configuration, transaction ownership, trigger/audit behaviour, and least-privilege integration.
 
 Future work: scheduled dataset refresh, broader district coverage, authenticated role-specific workflows, notifications, configurable inspection/priority rules, richer time-series analysis and automated integration tests.
 
-## 8. Submission and defence
+## 9. Submission and defence
 Capture genuine screenshots in `screenshots/` and `innovation/screenshots/`, without secrets. Rehearse repository/README → PDB → PL/SQL function/procedure → denied trigger attempt and audit row → Streamlit → pipeline. Submit the presentation and repository link as instructed by the course. This project automation does not send or submit coursework for you.
