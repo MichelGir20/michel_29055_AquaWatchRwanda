@@ -20,7 +20,10 @@ ORDER BY object_type, object_name;
 
 Confirm the expected PDB and that the Phase IV–VI objects exist and are valid.
 
-## 3. Create the restricted app account
+## 3. Compile the restricted application API
+Run `plsql/packages/03_pkg_aquawatch_app_api.sql` as MICHEL_ADMIN in the AquaWatch PDB. Confirm both PACKAGE and PACKAGE BODY show VALID in USER_OBJECTS before proceeding. This wrapper must be compiled before the app-user grant script.
+
+## 4. Create the restricted app account
 Review `sql/01_create_innovation_user.sql`, replace the placeholder password locally, and execute it as MICHEL_ADMIN in the AquaWatch PDB. Never commit the edited file with the actual password. If the user already exists, do not rerun CREATE USER; inspect grants and apply only missing ones.
 
 ## 5. Verify privileges
