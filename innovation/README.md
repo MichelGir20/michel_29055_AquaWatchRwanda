@@ -1,7 +1,7 @@
 # AquaWatch Rwanda — Streamlit Innovation
 
 ## Features
-This app connects to the actual AquaWatch Oracle PDB using python-oracledb Thin mode. It provides live water-point KPIs and district summaries, a priority queue calculated by `PKG_AQUAWATCH.FN_PRIORITY_SCORE`, a map using stored coordinates, an inspection form calling `PKG_AQUAWATCH.PR_RECORD_INSPECTION`, and a read-only Phase VI audit monitor.
+This app connects to the actual AquaWatch Oracle PDB using python-oracledb Thin mode. It provides live water-point KPIs and district summaries, a priority queue calculated by `PKG_AQUAWATCH_APP_API.FN_PRIORITY_SCORE`, a map using stored coordinates, an inspection form calling `PKG_AQUAWATCH_APP_API.PR_RECORD_INSPECTION`, and a read-only Phase VI audit monitor.
 
 No sample records or fabricated coordinates are generated. Empty database results are reported as empty.
 
@@ -42,10 +42,10 @@ Streamlit normally opens http://localhost:8501. Stop with Ctrl+C.
 Change host, port or service only to match your Oracle listener. The app checks that the connected container name contains AQUAWATCH.
 
 ## Security
-The app account receives SELECT on only required tables and EXECUTE on PKG_AQUAWATCH. It receives no direct INSERT, UPDATE or DELETE grants on operational tables. Inspection entry is delegated to the existing PL/SQL package, preserving database validation and Phase VI triggers. No test-date override privilege is granted.
+The app account receives SELECT on only required tables and EXECUTE on PKG_AQUAWATCH_APP_API (a narrow wrapper exposing only the two operations needed by the UI). It receives no direct INSERT, UPDATE or DELETE grants on operational tables. Inspection entry is delegated to the existing PL/SQL package, preserving database validation and Phase VI triggers. No test-date override privilege is granted.
 
-The inspected Phase V procedure signature is:
-`PR_RECORD_INSPECTION(p_water_point_id, p_inspector_id, p_inspection_type, p_planned_date, p_condition_found, p_notes, p_inspection_id OUT, p_new_status IN OUT)`.
+The wrapper delegates to the verified Phase V procedure signature:
+`PR_RECORD_INSPECTION(p_water_point_id, p_inspector_id, p_inspection_type, p_planned_date, p_condition_found, p_notes, p_inspection_id OUT, p_new_status IN OUT)`. The app user is not granted EXECUTE on the full Phase V package.
 
 ## Troubleshooting
 - ORA-12514 / ORA-12541: check listener and PDB service.
