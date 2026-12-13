@@ -388,7 +388,7 @@ Phase VII adds a Python Streamlit interface connected to the AquaWatch Oracle PD
 - Restricted application-account script: [sql/01_create_innovation_user.sql](sql/01_create_innovation_user.sql)
 - Privilege smoke-test instructions: [tests/01_phase7_privilege_smoke_test.sql](tests/01_phase7_privilege_smoke_test.sql)
 
-The application uses python-oracledb Thin mode and Streamlit. It connects as `AQUAWATCH_APP`, not as `MICHEL_ADMIN`. The app account receives SELECT on the tables required by the interface and EXECUTE on `MICHEL_ADMIN.PKG_AQUAWATCH`; it receives no direct DML grants on operational tables. Inspection writes are delegated to `PR_RECORD_INSPECTION`, so the database package and existing triggers remain responsible for business rules. Credentials belong in a local `innovation/.env` file and must never be committed. See [innovation/.gitignore](innovation/.gitignore).
+The application uses python-oracledb Thin mode and Streamlit. It connects as `AQUAWATCH_APP`, not as `MICHEL_ADMIN`. The app account receives SELECT on the tables required by the interface and EXECUTE only on `MICHEL_ADMIN.PKG_AQUAWATCH_APP_API`, a narrow definer-rights wrapper exposing the priority function and inspection procedure; it receives no direct DML grants on operational tables and no EXECUTE on the full operational package. Inspection writes are delegated to `PR_RECORD_INSPECTION`, so the database package and existing triggers remain responsible for business rules. Credentials belong in a local `innovation/.env` file and must never be committed. See [innovation/.gitignore](innovation/.gitignore).
 
 ### Run the innovation
 
