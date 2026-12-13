@@ -373,3 +373,48 @@ Streamlit. (n.d.). *Streamlit documentation*. https://docs.streamlit.io/
 Water Point Data Exchange. (2021). *Water For People Rwanda 2021* [Data set]. https://catalog.waterpointdata.org/datasets/wfp-rwanda-621f8339/index.html
 
 Whaley, L., & Cleaver, F. (2017). Can 'functionality' save the community management model of rural water supply? *Water Resources and Rural Development, 9*, 56–66. https://doi.org/10.1016/j.wrr.2017.04.001
+
+
+## Phase VII — Documentation, Innovation and Final Presentation
+
+Phase VII adds a Python Streamlit interface connected to the AquaWatch Oracle PDB. The interface reads live water-point KPIs and district summaries, calls the Phase V priority-scoring function, records inspections through the existing PL/SQL package, and displays the Phase VI DML-attempt audit trail.
+
+### Innovation application
+
+- Application source: [innovation/app.py](innovation/app.py)
+- Setup and run instructions: [innovation/README.md](innovation/README.md)
+- Python dependencies: [innovation/requirements.txt](innovation/requirements.txt)
+- Local configuration template: [innovation/.env.example](innovation/.env.example)
+- Restricted application-account script: [sql/01_create_innovation_user.sql](sql/01_create_innovation_user.sql)
+- Privilege smoke-test instructions: [tests/01_phase7_privilege_smoke_test.sql](tests/01_phase7_privilege_smoke_test.sql)
+
+The application uses python-oracledb Thin mode and Streamlit. It connects as `AQUAWATCH_APP`, not as `MICHEL_ADMIN`. The app account receives SELECT on the tables required by the interface and EXECUTE only on `MICHEL_ADMIN.PKG_AQUAWATCH_APP_API`, a narrow definer-rights wrapper exposing the priority function and inspection procedure; it receives no direct DML grants on operational tables and no EXECUTE on the full operational package. Inspection writes are delegated to `PR_RECORD_INSPECTION`, so the database package and existing triggers remain responsible for business rules. Credentials belong in a local `innovation/.env` file and must never be committed. See [innovation/.gitignore](innovation/.gitignore).
+
+### Run the innovation
+
+1. Complete Phases III–VI and confirm the PDB and required objects are valid.
+2. Review [sql/01_create_innovation_user.sql](sql/01_create_innovation_user.sql), replace its password placeholder locally, and run it in the AquaWatch PDB with an appropriately privileged account. Do not commit the edited password.
+3. Follow [innovation/README.md](innovation/README.md) to create a Python virtual environment, install dependencies, create the local `.env`, and run `streamlit run app.py`.
+4. Use [docs/phase7_runbook.md](docs/phase7_runbook.md) for the complete execution and demonstration sequence.
+
+XAMPP is not required. Streamlit starts its own local development server; this project interface does not use Apache, PHP or MySQL.
+
+### Data pipeline, challenges and future work
+
+The end-to-end flow is represented in [docs/pipeline/data_pipeline.svg](docs/pipeline/data_pipeline.svg): source workbook and profiling → normalization and design → Oracle PDB → cleaning and loading → PL/SQL business logic → triggers, access control and auditing → Streamlit interface → reliability and maintenance outputs.
+
+Technical challenge areas to explain during the defence include heterogeneous source values and missing fields, normalization and referential integrity, Oracle PDB/service configuration, transaction ownership, trigger/audit behaviour, and least-privilege integration. Describe only challenges that can be substantiated from the actual work.
+
+Future work includes scheduled dataset refresh, broader district coverage, authenticated role-specific workflows, notifications, configurable inspection and priority rules, richer time-series analysis, and automated integration tests.
+
+### Phase VII security and evidence
+
+The Streamlit application is intended to use a restricted database account. It does not receive the Phase VI test-date override privilege. The inspection workflow calls the existing definer-rights PL/SQL package rather than issuing direct DML from the interface. The Phase VI audit monitor is read-only.
+
+Capture genuine screenshots only after running the application against the actual PDB. Evidence instructions are in [innovation/screenshots/README.md](innovation/screenshots/README.md). Do not fabricate outputs or include credentials.
+
+### Final presentation
+
+The ten-slide structure is documented in [docs/presentation/PHASE7_PRESENTATION_OUTLINE.md](docs/presentation/PHASE7_PRESENTATION_OUTLINE.md). The required PowerPoint file must still be exported, reviewed and saved as `docs/presentation/GrpWED_29055_Michel_AquaWatchRwanda_presentation.pptx` before submission. The outline is not itself the final PowerPoint deck.
+
+The Phase VII implementation and verification sequence is documented in [docs/phase7_runbook.md](docs/phase7_runbook.md). No live Oracle test, screenshot capture, presentation submission or email submission is claimed by these source files.
