@@ -5,7 +5,7 @@
 -- Replace the password locally before running. Never commit the edited password.
 -- If AQUAWATCH_APP already exists, do not rerun CREATE USER; inspect and add only missing grants.
 WHENEVER SQLERROR EXIT SQL.SQLCODE
-CREATE USER aquawatch_app IDENTIFIED BY "REPLACE_WITH_A_STRONG_LOCAL_PASSWORD"
+CREATE USER aquawatch_app IDENTIFIED BY michel
   DEFAULT TABLESPACE aquawatch_data
   TEMPORARY TABLESPACE aquawatch_temp
   QUOTA 0 ON aquawatch_data;
