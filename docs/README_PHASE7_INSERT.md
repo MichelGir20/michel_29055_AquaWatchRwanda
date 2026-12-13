@@ -4,9 +4,9 @@ Merge these sections into the existing root README while preserving all Phase 0â
 
 ## Phase VII â€” Documentation, Innovation and Final Presentation
 
-**Innovation:** Python Streamlit connected to Oracle through python-oracledb. See [innovation/README.md](../innovation/README.md). The application reads live water-point data, calls `PKG_AQUAWATCH.FN_PRIORITY_SCORE`, records inspections through `PKG_AQUAWATCH.PR_RECORD_INSPECTION`, and displays the Phase VI audit table.
+**Innovation:** Python Streamlit connected to Oracle through python-oracledb. See [innovation/README.md](../innovation/README.md). The application reads live water-point data, calls `PKG_AQUAWATCH_APP_API.FN_PRIORITY_SCORE`, records inspections through `PKG_AQUAWATCH_APP_API.PR_RECORD_INSPECTION`, and displays the Phase VI audit table.
 
-**Security:** The app uses the restricted `AQUAWATCH_APP` account. It receives SELECT on required tables and EXECUTE on `PKG_AQUAWATCH`, but no direct DML privileges on operational tables. Credentials stay in a local ignored `.env` file.
+**Security:** The app uses the restricted `AQUAWATCH_APP` account. It receives SELECT on required tables and EXECUTE only on `PKG_AQUAWATCH_APP_API`, but no direct DML privileges on operational tables. Credentials stay in a local ignored `.env` file.
 
 **Execution:** Follow [docs/phase7_runbook.md](phase7_runbook.md) and [innovation/README.md](../innovation/README.md). XAMPP is not required.
 
