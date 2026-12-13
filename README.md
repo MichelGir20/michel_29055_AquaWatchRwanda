@@ -1,64 +1,4 @@
-# AquaWatch Rwanda: Rural Water Point Reliability and Maintenance Prioritization System
-
-**Student:** Michel Girinshuti | **Student ID:** 29055  
-**Course:** INSY 8311 – Database Development with PL/SQL | **Instructor:** Eric Maniraguha  
-**Academic year:** 2026–2027, Semester I
-
-## Problem statement
-
-Rural water points in Rwanda can become partly or fully non-functional, leaving communities without reliable water. Nationally, 87% of rural households use an improved drinking-water source, yet non-functioning sources are the most common reason households give for not using their nearest source (NISR, 2025). Weak operation and maintenance is cited as a main cause of low operational rates in rural piped systems (JICA, 2025). Existing national tools collect and map water-system data, but public documentation does not describe a transparent, rule-based way to rank water points for maintenance with an audit trail. AquaWatch fills that gap at prototype level.
-
-## Objectives
-
-**Main objective:** Design and implement an Oracle database with PL/SQL that organizes water-point data and supports maintenance prioritization for the sampled districts in the Water For People Rwanda 2021 dataset.
-
-**Specific objectives**
-
-1. Normalize the WPDx survey data into 3NF tables and load it with documented cleaning rules.
-2. Record inspections and maintenance work through PL/SQL procedures with exception handling.
-3. Calculate functionality rates and maintenance-priority classes with functions and a package.
-4. Enforce business rules and audit changes with triggers.
-5. Deliver a Streamlit dashboard connected live to the Oracle database.
-
-## Data source
-
-Water Point Data Exchange (2021). *Water For People Rwanda 2021*: 2,057 valid records, sampled Water For People districts, reports from January 2015 to June 2021.  
-Link: https://catalog.waterpointdata.org/datasets/wfp-rwanda-621f8339/index.html  
-Licence: WPDx states that data providers license data under CC BY 4.0 (https://www.waterpointdata.org/?p=1507); attribution is given here. To be re-confirmed when the file is downloaded.
-
-**Limitations:** the data is a snapshot of sampled districts, not all Rwandan water points, and it is not current national data. Records with missing functionality status are stored as "Unknown", not guessed.
-
-## Innovation
-
-**Option:** User interface. **Tool:** Python Streamlit with python-oracledb. The app shows district reliability, maps and priority lists, and records inspections by calling PL/SQL procedures. All rules stay in PL/SQL. Documentation will be in `innovation/`.
-
-## Planned tables (preliminary)
-
-DISTRICTS, SECTORS, WATER_POINT_TYPES, WATER_POINTS, FUNCTIONALITY_STATUSES, STATUS_OBSERVATIONS (historical survey data), FAULT_REPORTS, INSPECTIONS, WORK_ORDERS, MAINTENANCE_RECORDS, TECHNICIANS, APP_USERS, AUDIT_LOG (updated after Phase I). The final design follows data inspection and 3NF normalization in Phase II.
-
-## Planned PL/SQL features
-
-| Feature | Where it is used |
-|---|---|
-| Procedure `record_inspection` | Saves an inspection and updates the water point's current status |
-| Procedure `open_work_order` / `close_work_order` | Creates work orders and closes them after the repair is verified |
-| Function `fn_priority_score` | Scores a water point from status, days since inspection, repeat failures and technology |
-| Function `fn_functionality_rate` | Percentage of functional water points per district |
-| Explicit cursor | Loops through overdue water points to build the maintenance alert list |
-| Package `PKG_AQUAWATCH` | Groups the procedures and functions above |
-| Trigger (business rule) | Blocks maintenance work on a decommissioned water point |
-| Trigger (integrity) | Stops a work order closing before its opening date |
-| Audit triggers | Write every insert, update and delete on key tables to AUDIT_LOG |
-| Restriction trigger | Blocks changes to master data in restricted periods and logs the denied attempt |
-| Custom exceptions | `e_decommissioned_point`, `e_invalid_status`, with clear error messages |
-
-## Phase I – Business Process Modeling
-
-**Selected process:** Water Point Fault Reporting, Inspection, Prioritization and Repair. A community fault report or an overdue inspection leads to inspection, priority scoring, technician assignment, repair, independent on-site verification and closure. The diagram has two BPMN pools (the community, and the District WASH Office with AquaWatch), four decisions (valid report, maintenance required, critical, working after repair) and a nightly scheduled check. Audit triggers, the management dashboard and the monthly archive are described as supporting processes.
-
-**Modeling tool:** diagrams.net (draw.io), BPMN with swimlanes.
-
-**Published diagram link:** [Michel Girinshuti business process diagram link](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&title=business_process.drawio&dark=auto#R%3Cmxfile%3E%3Cdiagram%20id%3D%22aquawatch-bpmn%22%20name%3D%22AquaWatch%20business%20process%22%3E7V1bc6O4Ev41rpp9SXEHPyZ2kp2queQkMzu1T6cUUGxOMPIIkcv%2B%2BiMJhAHjBGQpJt6kJhMsLkb9fWp1t9TSxJ6tni4xWC%2FoggmE8uInib2fGJZluEE9A8reS5KTNPyipIFjqOybFNwE%2F8Dy0KjLM3jCGaNCwlCCYnXzcIQpSkMSaMMYIwem5fdoaT5rWuwgFsFNyFItkt%2FxRFZiooZxubEnzBeLElVwfLMCoiry4JsCSL0WCuyzyf2DCNEiqPV0wwmTHxCMMV9FzvOVm%2BGYUr63BCaHbeURRl5FjUm8ImeO1uSVUILTHoIkniR0uME3rEzDxCTmErotCxexVHEbj67QykpEWS1Kz6XDzbLzzOUIMy%2FyDZ9bxrMaHnxCg8gyctXOP2dg1%2BAhEtafP0I0gjQg8m5NQmMydSmx%2FQkxPTvFYppRSzjAuQJ%2B3sN14i%2BXLqYWDP68XOarSkpYpQWn69wjHBM4n9AUWbQRxd3gRiXb0ErB59qsilleQnRChL8TC9Z1uC2neK2xw03TFdwo2oFxcfnJrNBycxF9eQNdvSghG8XlNabQWla29C5%2FKcLuq9xuOQ64DLGcZotcxIz7GbW5MxniNBrDGtq0Jvrpd9u%2FqZ%2FApsxdFN8dvX1G9MdMVhgsOJNKoJMCummNDtJIUP%2BU4TB40mM%2FpCC0bK2YbRehtHxVMBo94ERozyNILvHaKJ5FydJDZUL%2FkPLM4LRPaydKX6qM0KTmSedGEqJ0LSNbRlOvRdlOFXSFJzhMnxcxgTerEHIzj7Srqsp1yXVEv9QxoOkvL4l6Nl07s3nLwq6S%2Fe90KAs%2FtMFxgytVnkak%2BdCUWGY0VpS%2FfXAWgKTkmXMaM0JuIdyKqwLOM%2FTD5t7NNT33eHUtxwlQvSOmvvzmH5JHDL9%2Fuv05k%2F65%2FvdXRwWzKeXGzVDQRFutvUGqPnKqJ%2BiFL6IhSLl7nQx3AoasnItHbIK3pzh5975%2FMJ8neEyjP4KqMEKU5ByEs8QwlGcAoIkVXcHLMIi1QrK9N0ReDqcwHagQlZCgxwJgS9imEQb10qWuB1wvExcRWD08oBHRVxvOHFdX4msermY74a4P2C4TOMwBqkyHF5mrCIU1HmIb8RYS4Kxvq1EVm%2FvCepkbD0KdvOcEbhShsfLzFWCRkb6gJEtwZodrp4WLIB8crtepSdlYR0HEaj6Am5hcoWymAfw7PktIgSt6AUJO3EGwvsFx7fF%2BXaci6B1LRgW0hekzrN9toY4phVlx3Nam3idwatN0RnKSRKnFGQRajZa8HYEOSt4y5tpaUZYRBNHjDXPq1vE6riAKcSMZNtEss79ud3dF5dRzxTRylFGy7DD9rbJ0XT%2BTctvsMO0%2Ff3ZQQZ2xObrTRXgUODQ0VAlAwR1dO0X0M3oa8Xp4qykI2fGFl7myUSEqOnBXYkeQfS%2F3Z6ujF%2FboYCtZos3p0ETVEtBk4e03X00%2BjotdtWgeJX2C1b12ugKKtK6mljBLOMDVts0PvPNmdk5mvI5vUN4xfSDge7YfzkJKbi61EXgNXsTNfpioDF6FPrCKvTFguoGPtolNAYuVcjbqAbLd%2FfHb9FL33cqhgUg8BE8W%2F10Q9GyhimGqt29qBvwEq1u86yuG26rb2BdePGeu1TGpk0LO1w0avgUJnkWP8DLxx3m4guDqBtGaTbrxUh%2BjTlO06a3xZCYMCMDc3%2FiQHniHGWPsrNroM9esVDiwM7hGv7OYVZolf%2FR19FmRtotJ2NqqOgWBnrHe3cL5zb19%2BwXm5vKbiHogsxm3cIN4AOAb9MlOFazS%2FBVhDbIQG%2F9vXXpndg5HLtwCaM8KaYybGao6MHONTV05yT7UMsDvHtCvwQP8%2B2%2FMZAThjclS3ivy1hv%2BfZKlHI%2FbhyZUr7hzv3niNY4vmNAIApWlDfbeKbPZrcbOAYqpmiQgTM0jkJBuxzGArGJmCCIYYgwO7iL04g%2BQhuOXktZ21MVvlcv3%2FnD93rPvpfvN30vx1AwPZEMnF10FIrcYwpgBpIwT5gzRWtfTBp%2B1tXmA6Opu5UY14tejtFHm3%2FPbX7qaYi3kIFz046izfvcK4O8r8%2FxAvKcApBAfR71tOVRqzHYBs6VOwrsAobdacSg4yNpKcIrwKTyO4e5vvEzw9WgtcnAeXVHYXFPi1GOhxg%2B0oMkZsHIGRdkxnoHCut%2BM3f6oGm6OoIk5sCpf0fRHk2DG1AYFtbTI8L3zBvGkWR6Qh%2F4LE9HY%2ByXLndkrdEUkxR4RpzxWCbarctEO%2BEPax2AtP1ma%2FRUpMyRfilzxwYnH0P%2Bi9rQPCiFBa48%2B5Ea8fo6SCdotkk1oYxeYwYfbs17dmtMzzEbzFETyxiaankcnTEfK5wlKNvui5mNla%2BjopvOCCC5vvC0pyPGQYZmfh4HpE7RQaM1TN%2FKvvINHd7q0AzQ4%2BiQ3XqLbA%2FfszYZ8%2Bl6VaFGWAMdQ8Oh1QvW3UsT4KISw9YmkFpm4lpKsub2qKpIqhNTXaZWs7mIvmc%2FufaKxo9BrjNNcnWNZsAzsBQEPEOrV8TzqOU6bcrVtlSsbWH1ikaOQa669IDlNw3ZqaOEr72ChGOQ609NcvVafHWUrMVi94rWjUGuuvgaBE2%2BqtGv9p6rTr1%2FvppGq%2BNSowjEUhX%2FYsGathbG9goVjEGwujSBWU0UVGoS2L0c9jEIltZlpo21tqOFte%2FG79Jlx5qO22St5ykR7HtyvPSx1vWarFVkdb0b70ubYD09Zte7cb%2B0CdYPtJhd%2F3r%2Fywx0BAyiQSklKeKZbq%2FEgzcja9%2BrcTNWHgF8%2F52FawmrgXFisDhvVsg8kAocv5rC0jNJpW%2FCyRbYF%2FtngnXki7SWbTFbKZ6WiHTuBXwvP%2BYD%2BB3A1xc59hKmWW4xPVoQXp098hVep4PXmoHqTBWkD0WDpi5%2F0KHtEoopHiFarRPYzQu9SsJ1mwaNZymgRehIxudkZ0L0XSp7C4G%2FoVx76%2Bh4Ray3GljyTtyGaP1AgQIOnV5d7whE%2Bw0pk6zVlGxrylngOirkKhmhOyLKBta0RVnHmKoQrWSM7ngoGxjtXEEVa%2Bg5kiG6I6KsWW3uIZSBo2JehCMZnzsexpqGKKh6LxUTIxzJ%2BNwxUdbzmxPsXFOJySUZnDsiyvpGk7KKei%2FJ4JysYHdKsiXxLcFe0rcy%2FqJXRZvQgn2hStjVqoOVfduywhwlVphkwE6bsCsnb1vc7HNjjfhtz%2B13HmM2H1IOBTFoXEehtdFNtS2CoLyrItDvvrH7tg8KbIupGdsoKmRLsmqj%2B9RuCtpX4nS4b%2BzMyesWWlvjF8L3fL%2BuNtHBXZF5VKas6KM77TtbUSyxgOV%2BMPTy%2FUQYi15FYpBcw5CAdJH0CGmVwwhbi1K%2Fusp33062nM78hV9WRMM6GNJvJes8ivlSt%2FSlFxBnTLY5QSvAvzkpMpPKJVYgfSFW8Pnbzfn1j4lIOft5NT%2F9cT4pM5fIks2evofsQgJuE2ZYGZ%2FyTOQ1sAWXyiN2tkwore0Eh%2FgmBsWjU554yl83%2B2NSbi92%2BnP%2B%2Bcd%2Fv3y%2FPJHiXcf0a8du8s4JWl6GF6igXWkHwmhrX8NtHqIch4KIZIub7BFCAZSs2rnOPEyjU7bbIv14m6Dwvii6iBNxgcy%2BTATgBSxfWSwY3co%2F2kYBw6TYHate0%2F1E6siJlGw391GJdLNc8yGE6koK1Rq3UBfKecpvpS8NnmsX8HzcrPZksRNmFc9sKhfbNFrwFE%2FcgFW9Wk%2F8PDn8FiNvFGJF0UM0Cf84RQoPqLoDSS1jj1ukYu3UA2sZt23CGK5iLTOVxC8beZvIDtcmxHYwgy3EkYt0JG3CcpvDXXa5NsnFjuvbbsDg61X37GKa5%2BA254ycH%2B4o%2BOFpx8%2BSxM8dN35iGdNDqExJp1q88lhFKhb4PHCTCLzWDAFbdZOQ9OBHj585Dp0WtAbMrdLu3tWHmf50zxvUa03ZeIQ3boosDufPerIhgrE7X%2F7hRCobIhi7SIPDiVQ2RBCMXKTTUXQNpmVpjhF4sjEC%2FwNAGQCnlmIAfcmAhBDQaAEUy1YeGkHbaoUkVBtPvmzIQEhovBCOYzjHdBzNWtSXjRoICY0XQuVxAzUQKvdyfckoRSWhsUK4UB7Z7W0d%2BrKRg7EHQ83D%2BYW%2BpKs9fpmOYwTC9H3dmkbSs68kNFoI%2FzU2t2QgodIbo0VwJCFRM9A9Nu7LBi56GWw1zCKQLasFeNmHK0AIxGyyKGWR4TRh5esS11E1OHYAk%2BqKBzaruihrXNMXebsbeeV2Xv8eTTYEYfYac3t%2FWBx0amEgG0%2FoZQb3A4Olzdi9wGgJ2uU%2FvQUdKfdP%2B4tZ1ulXyPk3E%2FPhdItI8NfkmI9MzofzSkQqquyyTmU6RVfWzAuLx%2B9evOkLXPAN6XjxsOQDazv5wG%2FmHrTMS9NQscNOGLzDHd3NLtn%2Fma8ATzMBmeTO284WAtMmAqbRhsBQkf4RvPWeCuf7b4nRCcHNc0bgqsLA%2BHT1hVb%2B5j9f%2FlAFiGm324SrBZE9V498LU1LOimLpUFV27SxfzNrcuYXx9fsl1Y1hg8dZ3%2ByX7FzTOvcnP3CBPJz9CWo9HC4jPljPq0Avqe041uixxErgiBcliDLAWttp1m6XhNY220DKwKe%2BwG758qV2oCdF%2F04kzzrqiksrNhYwSwDCyb0W0geId89hqcdhvEacF92C0tE%2B%2F%2BoegAFHHChZSiMQZFL177lEhcPDmMcJrC6lfsXReZdyN3%2B6kRIXzVP%2BLfULsK1r5XuBa2uJv%2BaFnaVdIR7rr2pjRo%2FsyL7MmVZltyoLPIyRQplFGMYkoRK45SdLVMxS%2BCpxYcF7DhP2fVkSbuSBWvBvL88%2FZ2DX4DwJi30NRMDRiFFGUO5XEo5IEXkfgCQ9CNGiNRDMmz%2FuK8oguyK%2FwM%3D%3C%2Fdiagram%3E%3C%2Fmxfile%3E)
+83D%2BYW%2BpKs9fpmOYwTC9H3dmkbSs68kNFoI%2FzU2t2QgodIbo0VwJCFRM9A9Nu7LBi56GWw1zCKQLasFeNmHK0AIxGyyKGWR4TRh5esS11E1OHYAk%2BqKBzaruihrXNMXebsbeeV2Xv8eTTYEYfYac3t%2FWBx0amEgG0%2FoZQb3A4Olzdi9wGgJ2uU%2FvQUdKfdP%2B4tZ1ulXyPk3E%2FPhdItI8NfkmI9MzofzSkQqquyyTmU6RVfWzAuLx%2B9evOkLXPAN6XjxsOQDazv5wG%2FmHrTMS9NQscNOGLzDHd3NLtn%2Fma8ATzMBmeTO284WAtMmAqbRhsBQkf4RvPWeCuf7b4nRCcHNc0bgqsLA%2BHT1hVb%2B5j9f%2FlAFiGm324SrBZE9V498LU1LOimLpUFV27SxfzNrcuYXx9fsl1Y1hg8dZ3%2ByX7FzTOvcnP3CBPJz9CWo9HC4jPljPq0Avqe041uixxErgiBcliDLAWttp1m6XhNY220DKwKe%2BwG758qV2oCdF%2F04kzzrqiksrNhYwSwDCyb0W0geId89hqcdhvEacF92C0tE%2B%2F%2BoegAFHHChZSiMQZFL177lEhcPDmMcJrC6lfsXReZdyN3%2B6kRIXzVP%2BLfULsK1r5XuBa2uJv%2BaFnaVdIR7rr2pjRo%2FsyL7MmVZltyoLPIyRQplFGMYkoRK45SdLVMxS%2BCpxYcF7DhP2fVkSbuSBWvBvL88%2FZ2DX4DwJi30NRMDRiFFGUO5XEo5IEXkfgCQ9CNGiNRDMmz%2FuK8oguyK%2FwM%3D%3C%2Fdiagram%3E%3C%2Fmxfile%3E)
 
 **Supporting documents:**
 - Diagram, process definition, actors and data-activity table: [docs/business_process/business_process_diagram.pdf](docs/business_process/business_process_diagram.pdf)
@@ -204,9 +144,177 @@ The Phase V test scripts are located in `tests/phase_v/`:
 
 **Documentation:** [plsql/README.md](plsql/README.md) contains the detailed Phase V technical documentation, including the design explanations, naming conventions, exception-handling decisions, transaction strategy and testing information.
 
+## Phase VI – Advanced Programming and Auditing
+
+Phase VI extends AquaWatch Rwanda with advanced PL/SQL programming, date-based DML restrictions, public-holiday management, audit logging, simple and compound triggers, database security controls, SQL injection protection and SQL performance tracing.
+
+The purpose of this phase is to ensure that important database operations follow defined business rules and that both permitted and rejected attempts can be reviewed through an audit trail.
+
+### Date-based DML restriction policy
+
+The implementation introduces a restriction on INSERT, UPDATE and DELETE operations across five operational tables:
+
+- `WATER_POINTS`
+- `FAULT_REPORTS`
+- `INSPECTIONS`
+- `WORK_ORDERS`
+- `MAINTENANCE_RECORDS`
+
+The policy denies these operations from Monday to Friday. Operations are also denied on dates recorded in the `HOLIDAYS` table.
+
+Saturdays and Sundays are permitted unless the date is registered as a public holiday. This provides a clear distinction between ordinary weekdays, permitted weekends and restricted public holidays.
+
+The `HOLIDAYS` table stores public-holiday dates and their descriptions. The upcoming-month period is calculated dynamically using Oracle date functions:
+
+- The first day of the upcoming month is calculated using `ADD_MONTHS(TRUNC(SYSDATE,'MM'),1)`.
+- The first day of the month after that is calculated using `ADD_MONTHS(TRUNC(SYSDATE,'MM'),2)`.
+- The first date is included, while the second date is an exclusive upper boundary.
+
+This approach automatically handles changes in month and year, including the December-to-January transition.
+
+### Audit architecture
+
+Phase VI preserves the existing Phase IV `AUDIT_LOG` table, which records changes to business records. A separate table named `DML_ATTEMPT_AUDIT` is introduced to record the result of each date-policy check.
+
+The attempt-audit table records information such as:
+
+- Database session username.
+- Date and time of the attempt.
+- Target table.
+- DML operation.
+- Policy decision (`ALLOWED` or `DENIED`).
+- Supporting information about the attempt.
+
+The package `PKG_AQUAWATCH_PHASE6` centralizes the policy-checking and audit functionality.
+
+An autonomous transaction is used when writing the attempt-audit record. This allows a denied attempt to remain in the audit table even after the original DML statement is cancelled by the trigger.
+
+The trigger raises application error `-20061` when an operation violates the date policy. The audit record is written independently so that the denial remains available for review.
+
+An `ALLOWED` audit entry means that the date-policy check passed. It does not guarantee that subsequent constraints will pass or that the outer transaction will eventually be committed.
+
+### Simple and compound triggers
+
+Simple triggers are implemented for:
+
+- `FAULT_REPORTS`
+- `INSPECTIONS`
+- `WORK_ORDERS`
+- `MAINTENANCE_RECORDS`
+
+These triggers check the current date against the policy, record the decision in `DML_ATTEMPT_AUDIT` and prevent restricted operations.
+
+A compound trigger is implemented for `WATER_POINTS`. It uses multiple timing sections within one trigger:
+
+- **BEFORE STATEMENT:** checks the date policy and records the policy decision.
+- **AFTER EACH ROW:** tracks the rows affected by the statement.
+- **AFTER STATEMENT:** reports the accumulated row count.
+
+The compound trigger demonstrates how shared state can be maintained across different trigger timing sections. It also allows statement-level information to be processed after individual row operations.
+
+Simple triggers are appropriate for the other operational tables because they only need to enforce the date policy and record the result. The compound trigger demonstrates additional functionality where shared state and multiple timing sections are useful.
+
+### Database security and access control
+
+Phase VI introduces role-based access control to separate responsibilities and apply the principle of least privilege.
+
+The implementation defines the following roles:
+
+| Role | Responsibility |
+|---|---|
+| `AQUAWATCH_EMPLOYEE_ROLE` | Performs the required operational SELECT and DML operations, subject to the date-policy triggers. |
+| `AQUAWATCH_AUDITOR_ROLE` | Reviews audit records and holiday information through read-only access. |
+| `AQUAWATCH_HOLIDAY_ADMIN_ROLE` | Maintains the public-holiday calendar. |
+| `AQUAWATCH_READONLY_ROLE` | Reads operational data without permission to modify it. |
+
+The administrator-controlled test-date functionality is kept separate from ordinary employee privileges. Employees should not be able to change the simulated date used to test the policy.
+
+A read-only user is prevented from performing DML through Oracle's privilege system. Such an attempt is rejected because the user lacks the required database privileges.
+
+### SQL injection protection
+
+SQL injection protection is demonstrated using bind variables rather than constructing SQL statements by concatenating untrusted input.
+
+A harmless test payload such as:
+
+```sql
+' OR '1'='1
+```
+
+is supplied as a bind value. Oracle treats the supplied value as data rather than interpreting it as part of the SQL command.
+
+The implementation therefore demonstrates the importance of parameterized SQL and avoiding unsafe dynamic SQL construction with untrusted input.
+
+### SQL Trace and TKPROF performance analysis
+
+Two different database workloads are used for performance tracing:
+
+1. A read/reporting workload.
+2. An operational DML workload.
+
+SQL Trace is enabled while each workload is executed. The resulting trace files are then formatted using TKPROF for easier analysis.
+
+The two TKPROF reports can be compared using:
+
+- Parse count and parse time.
+- Execute count and execute time.
+- Fetch count and fetch time.
+- CPU time and elapsed time.
+- Disk reads.
+- Buffer gets.
+
+These measurements help identify whether a workload spends more time parsing, executing or fetching data, and whether database I/O contributes significantly to its execution time.
+
+The actual performance measurements are taken from the generated TKPROF output files rather than estimated or hard-coded in this README.
+
+### Phase VI implementation files
+
+The Phase VI implementation is organised into the following files:
+
+| File | Purpose |
+|---|---|
+| `plsql/triggers/01_create_holidays_and_attempt_audit.sql` | Creates the `HOLIDAYS` and `DML_ATTEMPT_AUDIT` tables. |
+| `plsql/triggers/02_pkg_aquawatch_phase6.sql` | Creates the Phase VI policy-checking and audit package. |
+| `plsql/triggers/03_test_date_control.sql` | Provides administrator-controlled date simulation for policy testing. |
+| `plsql/triggers/04_simple_triggers.sql` | Creates the simple policy triggers for four operational tables. |
+| `plsql/triggers/05_compound_water_points_trigger.sql` | Creates the compound trigger for `WATER_POINTS`. |
+| `plsql/triggers/06_security_roles.sql` | Defines the Phase VI security roles and associated privileges. |
+| `plsql/triggers/07_policy_trigger_tests.sql` | Tests weekday, weekend and public-holiday policy scenarios. |
+| `plsql/triggers/08_security_and_injection_tests.sql` | Demonstrates access-control and bind-variable SQL injection protection tests. |
+| `plsql/run_phase6.sql` | Provides the Phase VI script execution sequence. |
+| `queries/phase6_audit_queries.sql` | Contains queries for reviewing audit records and policy decisions. |
+| `trace/README.md` | Explains the SQL Trace and TKPROF workflow. |
+| `docs/phase6_report.md` | Documents the Phase VI implementation, design decisions, testing, security and performance analysis. |
+
+### Phase VI testing and results
+
+The Phase VI test scenarios were completed successfully. The tests covered the date restrictions, audit logging, trigger behaviour, access control and SQL injection protection.
+
+| Test scenario | Result |
+|---|---|
+| INSERT attempt on a weekday | PASS – denied by the date policy. |
+| UPDATE attempt on a weekday | PASS – denied by the date policy. |
+| DELETE attempt on a weekday | PASS – denied by the date policy. |
+| INSERT attempt on a permitted weekend | PASS – allowed by the date policy. |
+| DML attempt on a registered public holiday | PASS – denied by the date policy. |
+| Audit logging for allowed attempts | PASS – policy decision recorded. |
+| Audit logging for denied attempts | PASS – denial recorded independently of the cancelled DML operation. |
+| Database username and operation details in the audit trail | PASS – attempt information recorded. |
+| Clear error message for a denied operation | PASS – application error returned. |
+| Enforcement across the five operational tables | PASS – simple and compound triggers implemented. |
+| SQL injection bind-variable demonstration | PASS – supplied payload treated as data. |
+| Read-only user attempting DML | PASS – operation rejected due to insufficient privileges. |
+| SQL Trace and TKPROF for two workloads | PASS – both workloads traced and formatted. |
+
+The test-date control also allows weekend and holiday policy scenarios to be demonstrated without depending on the actual day of execution. The simulated date is restored after testing.
+
+**Phase VI result:** The database now includes date-based DML enforcement, public-holiday management, a separate audit trail for allowed and denied policy attempts, simple and compound triggers, role-based access control, SQL injection protection practices and a SQL Trace/TKPROF performance-analysis workflow.
+
+The detailed Phase VI report is available in [docs/phase6_report.md](docs/phase6_report.md). The actual trace measurements and supporting execution evidence should be consulted in their respective project files.
+
 ## Repository structure
 
-`docs/research/` research log · `docs/business_process/` Phase I diagram and explanation · `docs/design/` Phase II design · `database/setup/` Phase III scripts · `database/ddl/`, `database/dml/`, `database/tests/` Phase IV scripts · `queries/` test queries · `plsql/` Phase V procedures, functions, package and analytical queries · `tests/phase_v/` Phase V test scripts and expected results · `screenshots/` Phase III and Phase IV evidence · `screenshots/phase_v/` Phase V execution evidence · `docs/proposal/` proposal · `docs/presentation/` slides · `data/` dataset · `innovation/` dashboard
+`docs/research/` research log · `docs/business_process/` Phase I diagram and explanation · `docs/design/` Phase II design · `database/setup/` Phase III scripts · `database/ddl/`, `database/dml/`, `database/tests/` Phase IV scripts · `queries/` Phase V and Phase VI audit and test queries · `plsql/` Phase V procedures, functions, package and analytical queries · `plsql/triggers/` Phase VI holiday tables, audit package, triggers, security roles and tests · `tests/phase_v/` Phase V test scripts and expected results · `trace/` Phase VI SQL Trace and TKPROF documentation and outputs · `screenshots/` Phase III and Phase IV evidence · `screenshots/phase_v/` Phase V execution evidence · `docs/phase6_report.md` Phase VI report · `docs/proposal/` proposal · `docs/presentation/` slides · `data/` dataset · `innovation/` dashboard
 
 ## References
 
