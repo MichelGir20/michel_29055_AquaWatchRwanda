@@ -13,9 +13,10 @@ ORDER BY table_name, privilege;
 -- Then connect as AQUAWATCH_APP and run:
 -- SELECT COUNT(*) FROM MICHEL_ADMIN.WATER_POINTS;
 -- SELECT COUNT(*) FROM MICHEL_ADMIN.DML_ATTEMPT_AUDIT;
--- SELECT MICHEL_ADMIN.PKG_AQUAWATCH.FN_PRIORITY_SCORE(
+-- SELECT MICHEL_ADMIN.PKG_AQUAWATCH_APP_API.FN_PRIORITY_SCORE(
 --   (SELECT MIN(water_point_id) FROM MICHEL_ADMIN.WATER_POINTS)
 -- ) FROM dual;
 -- Expected: SELECT and package function execute succeed.
--- Direct INSERT/UPDATE/DELETE on operational tables must not be granted.
+-- Confirm AQUAWATCH_APP has EXECUTE on PKG_AQUAWATCH_APP_API only, not
+-- PKG_AQUAWATCH or PKG_AQUAWATCH_PHASE6. Direct operational DML must not be granted.
 -- Do not test destructive statements against project data.
